@@ -1,0 +1,802 @@
+[
+  {
+    "id": "cq_001",
+    "question": "Los pulpos tienen tres corazones.",
+    "correctAnswer": true,
+    "explanation": "Tienen dos corazones que bombean sangre a las branquias y otro que la bombea al resto del cuerpo.",
+    "category": "Ciencia",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_002",
+    "question": "Un día en Venus dura más que un año en Venus.",
+    "correctAnswer": true,
+    "explanation": "Venus tarda más en rotar sobre sí mismo que en completar una órbita alrededor del Sol.",
+    "category": "Astronomía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_003",
+    "question": "Los tiburones existían antes que los árboles.",
+    "correctAnswer": true,
+    "explanation": "Los tiburones aparecieron hace más de 400 millones de años; los árboles surgieron después.",
+    "category": "Naturaleza",
+    "difficulty": "legendary"
+  },
+  {
+    "id": "cq_004",
+    "question": "La Torre Eiffel puede ser más alta en verano que en invierno.",
+    "correctAnswer": true,
+    "explanation": "El metal se dilata con el calor, por lo que la estructura puede aumentar ligeramente su altura.",
+    "category": "Ciencia",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_005",
+    "question": "Los murciélagos son ciegos.",
+    "correctAnswer": false,
+    "explanation": "Los murciélagos pueden ver; muchas especies además usan ecolocalización para orientarse.",
+    "category": "Animales",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_006",
+    "question": "Cleopatra vivió más cerca del alunizaje del Apolo 11 que de la construcción de la Gran Pirámide de Guiza.",
+    "correctAnswer": true,
+    "explanation": "La Gran Pirámide es muy anterior a Cleopatra, mientras que el alunizaje ocurrió unos dos mil años después de ella.",
+    "category": "Historia",
+    "difficulty": "legendary"
+  },
+  {
+    "id": "cq_007",
+    "question": "Australia es más ancha que la Luna.",
+    "correctAnswer": true,
+    "explanation": "Australia mide unos 4.000 km de este a oeste, más que el diámetro de la Luna, de unos 3.474 km.",
+    "category": "Geografía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_008",
+    "question": "La Gran Muralla China se ve claramente desde la Luna a simple vista.",
+    "correctAnswer": false,
+    "explanation": "Es un mito muy extendido; desde la Luna no se distingue claramente a simple vista.",
+    "category": "Geografía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_009",
+    "question": "El sonido viaja más rápido en el agua que en el aire.",
+    "correctAnswer": true,
+    "explanation": "En el agua las partículas están más juntas, lo que permite que las ondas sonoras se propaguen más rápido.",
+    "category": "Física",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_010",
+    "question": "Los camaleones cambian de color únicamente para camuflarse.",
+    "correctAnswer": false,
+    "explanation": "También cambian de color por temperatura, estado emocional, comunicación y luz ambiental.",
+    "category": "Animales",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_011",
+    "question": "Los vikingos llevaban cascos con cuernos en batalla.",
+    "correctAnswer": false,
+    "explanation": "La imagen del casco con cuernos procede sobre todo de representaciones modernas, no de la evidencia histórica de combate.",
+    "category": "Historia",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_012",
+    "question": "El Monte Everest es el punto de la Tierra más cercano al espacio.",
+    "correctAnswer": false,
+    "explanation": "Por la forma achatada de la Tierra, la cima del Chimborazo está más alejada del centro terrestre que el Everest.",
+    "category": "Geografía",
+    "difficulty": "legendary"
+  },
+  {
+    "id": "cq_013",
+    "question": "El Everest es la montaña más alta del mundo si se mide desde el nivel del mar.",
+    "correctAnswer": true,
+    "explanation": "Desde el nivel del mar, el Everest supera a cualquier otra montaña de la Tierra.",
+    "category": "Geografía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_014",
+    "question": "Los peces dorados solo recuerdan durante tres segundos.",
+    "correctAnswer": false,
+    "explanation": "Los peces dorados pueden aprender y recordar durante periodos mucho más largos que unos segundos.",
+    "category": "Animales",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_015",
+    "question": "Los rayos nunca caen dos veces en el mismo lugar.",
+    "correctAnswer": false,
+    "explanation": "Los rayos pueden caer varias veces en el mismo punto, especialmente en estructuras altas.",
+    "category": "Ciencia",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_016",
+    "question": "Los humanos tienen exactamente cinco sentidos.",
+    "correctAnswer": false,
+    "explanation": "Además de vista, oído, olfato, gusto y tacto, existen otros sentidos como equilibrio, propiocepción y temperatura.",
+    "category": "Cuerpo humano",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_017",
+    "question": "Los toros se enfadan por el color rojo.",
+    "correctAnswer": false,
+    "explanation": "Los toros reaccionan al movimiento de la capa, no al color rojo en sí.",
+    "category": "Animales",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_018",
+    "question": "Las bananas se clasifican botánicamente como bayas.",
+    "correctAnswer": true,
+    "explanation": "En botánica, una baya se define por el desarrollo del fruto; la banana cumple esos criterios.",
+    "category": "Naturaleza",
+    "difficulty": "legendary"
+  },
+  {
+    "id": "cq_019",
+    "question": "Las fresas son verdaderas bayas desde el punto de vista botánico.",
+    "correctAnswer": false,
+    "explanation": "La fresa es un fruto agregado; sus pequeños puntos externos son frutos individuales llamados aquenios.",
+    "category": "Naturaleza",
+    "difficulty": "legendary"
+  },
+  {
+    "id": "cq_020",
+    "question": "El corazón de una ballena azul puede pesar más que un coche pequeño.",
+    "correctAnswer": true,
+    "explanation": "El corazón de la ballena azul es enorme y puede alcanzar varios cientos de kilos.",
+    "category": "Animales",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_021",
+    "question": "Las orcas son un tipo de delfín.",
+    "correctAnswer": true,
+    "explanation": "Aunque se las llama ballenas asesinas, las orcas pertenecen a la familia de los delfines oceánicos.",
+    "category": "Animales",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_022",
+    "question": "Los pingüinos viven de forma natural en el hemisferio norte.",
+    "correctAnswer": false,
+    "explanation": "Los pingüinos son propios del hemisferio sur, aunque algunas especies viven cerca del ecuador.",
+    "category": "Animales",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_023",
+    "question": "La Antártida es técnicamente un desierto.",
+    "correctAnswer": true,
+    "explanation": "Un desierto se define por su baja precipitación, y la Antártida recibe muy poca.",
+    "category": "Geografía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_024",
+    "question": "El Sahara es el desierto más grande del mundo si se incluyen los desiertos polares.",
+    "correctAnswer": false,
+    "explanation": "Si se incluyen los desiertos polares, la Antártida es el desierto más grande.",
+    "category": "Geografía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_025",
+    "question": "El continente más pequeño por superficie es Oceanía/Australia.",
+    "correctAnswer": true,
+    "explanation": "Australia suele considerarse el continente más pequeño por extensión territorial.",
+    "category": "Geografía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_026",
+    "question": "Rusia tiene frontera terrestre con Corea del Norte.",
+    "correctAnswer": true,
+    "explanation": "Rusia y Corea del Norte comparten una pequeña frontera cerca del río Tumen.",
+    "category": "Geografía",
+    "difficulty": "legendary"
+  },
+  {
+    "id": "cq_027",
+    "question": "Canadá tiene más lagos que cualquier otro país del mundo.",
+    "correctAnswer": true,
+    "explanation": "Canadá posee una enorme cantidad de lagos, más que cualquier otro país.",
+    "category": "Geografía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_028",
+    "question": "El río Amazonas es el más largo del mundo sin discusión científica.",
+    "correctAnswer": false,
+    "explanation": "Existe debate entre el Nilo y el Amazonas según el método de medición utilizado.",
+    "category": "Geografía",
+    "difficulty": "legendary"
+  },
+  {
+    "id": "cq_029",
+    "question": "El Mar Muerto está por debajo del nivel del mar.",
+    "correctAnswer": true,
+    "explanation": "Su superficie se encuentra cientos de metros por debajo del nivel medio del mar.",
+    "category": "Geografía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_030",
+    "question": "El Polo Norte está sobre un continente sólido.",
+    "correctAnswer": false,
+    "explanation": "El Polo Norte geográfico se sitúa sobre hielo marino en el océano Ártico, no sobre tierra continental.",
+    "category": "Geografía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_031",
+    "question": "El fuego necesita oxígeno para mantenerse.",
+    "correctAnswer": true,
+    "explanation": "La combustión requiere combustible, calor y un comburente como el oxígeno.",
+    "category": "Ciencia",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_032",
+    "question": "El vidrio es un líquido que fluye lentamente a temperatura ambiente.",
+    "correctAnswer": false,
+    "explanation": "El vidrio común es un sólido amorfo; las ventanas antiguas gruesas abajo se deben sobre todo a métodos de fabricación.",
+    "category": "Ciencia",
+    "difficulty": "legendary"
+  },
+  {
+    "id": "cq_033",
+    "question": "El agua caliente puede congelarse antes que el agua fría en ciertas condiciones.",
+    "correctAnswer": true,
+    "explanation": "Es el llamado efecto Mpemba, observado en condiciones concretas, aunque su explicación es compleja.",
+    "category": "Física",
+    "difficulty": "legendary"
+  },
+  {
+    "id": "cq_034",
+    "question": "El mercurio es líquido a temperatura ambiente.",
+    "correctAnswer": true,
+    "explanation": "El mercurio es uno de los pocos metales que permanece líquido cerca de la temperatura ambiente.",
+    "category": "Química",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_035",
+    "question": "El diamante y el grafito están hechos del mismo elemento químico.",
+    "correctAnswer": true,
+    "explanation": "Ambos están formados por carbono, pero con estructuras atómicas diferentes.",
+    "category": "Química",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_036",
+    "question": "El oxígeno puro es inflamable por sí mismo.",
+    "correctAnswer": false,
+    "explanation": "El oxígeno favorece la combustión, pero no es combustible en sí mismo.",
+    "category": "Química",
+    "difficulty": "legendary"
+  },
+  {
+    "id": "cq_037",
+    "question": "La sal común está formada por sodio y cloro.",
+    "correctAnswer": true,
+    "explanation": "La sal de mesa es cloruro de sodio, compuesto por iones de sodio y cloruro.",
+    "category": "Química",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_038",
+    "question": "El oro puede comerse en pequeñas láminas comestibles.",
+    "correctAnswer": true,
+    "explanation": "El oro alimentario se usa en decoración gastronómica; es químicamente muy poco reactivo.",
+    "category": "Química",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_039",
+    "question": "El acero es un elemento químico.",
+    "correctAnswer": false,
+    "explanation": "El acero es una aleación, principalmente de hierro con carbono y otros elementos.",
+    "category": "Química",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_040",
+    "question": "La luz del Sol tarda algo más de ocho minutos en llegar a la Tierra.",
+    "correctAnswer": true,
+    "explanation": "La luz viaja a gran velocidad, pero la distancia Sol-Tierra hace que tarde unos 8 minutos y 20 segundos.",
+    "category": "Astronomía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_041",
+    "question": "La Luna siempre muestra exactamente la misma cara a la Tierra.",
+    "correctAnswer": false,
+    "explanation": "Muestra casi la misma cara por rotación síncrona, pero la libración permite ver algo más de la mitad de su superficie con el tiempo.",
+    "category": "Astronomía",
+    "difficulty": "legendary"
+  },
+  {
+    "id": "cq_042",
+    "question": "En el espacio exterior no existe gravedad.",
+    "correctAnswer": false,
+    "explanation": "La gravedad sigue existiendo; los astronautas parecen flotar porque están en caída libre orbital.",
+    "category": "Astronomía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_043",
+    "question": "Saturno flotaría en agua si existiera un océano suficientemente grande.",
+    "correctAnswer": true,
+    "explanation": "La densidad media de Saturno es menor que la del agua, aunque la situación es hipotética.",
+    "category": "Astronomía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_044",
+    "question": "Marte tiene dos lunas.",
+    "correctAnswer": true,
+    "explanation": "Las lunas de Marte son Fobos y Deimos.",
+    "category": "Astronomía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_045",
+    "question": "Plutón sigue clasificado oficialmente como planeta principal.",
+    "correctAnswer": false,
+    "explanation": "Desde 2006 Plutón está clasificado como planeta enano por la Unión Astronómica Internacional.",
+    "category": "Astronomía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_046",
+    "question": "Júpiter tiene una Gran Mancha Roja que es una tormenta.",
+    "correctAnswer": true,
+    "explanation": "La Gran Mancha Roja es una enorme tormenta anticiclónica observada desde hace siglos.",
+    "category": "Astronomía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_047",
+    "question": "La estrella polar siempre ha sido y siempre será la misma estrella.",
+    "correctAnswer": false,
+    "explanation": "Por la precesión del eje terrestre, la estrella que marca el norte cambia a lo largo de miles de años.",
+    "category": "Astronomía",
+    "difficulty": "legendary"
+  },
+  {
+    "id": "cq_048",
+    "question": "Un año luz mide tiempo, no distancia.",
+    "correctAnswer": false,
+    "explanation": "Un año luz es una unidad de distancia: lo que recorre la luz en un año.",
+    "category": "Astronomía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_049",
+    "question": "La Vía Láctea es una galaxia espiral.",
+    "correctAnswer": true,
+    "explanation": "La Vía Láctea es una galaxia espiral barrada.",
+    "category": "Astronomía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_050",
+    "question": "La Tierra está más cerca del Sol en verano en el hemisferio norte.",
+    "correctAnswer": false,
+    "explanation": "Las estaciones se deben principalmente a la inclinación del eje terrestre, no a la distancia al Sol.",
+    "category": "Astronomía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_051",
+    "question": "El cuerpo humano adulto tiene normalmente 206 huesos.",
+    "correctAnswer": true,
+    "explanation": "La cifra habitual en anatomía adulta es 206 huesos, aunque puede haber pequeñas variaciones.",
+    "category": "Cuerpo humano",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_052",
+    "question": "El fémur es el hueso más largo del cuerpo humano.",
+    "correctAnswer": true,
+    "explanation": "El fémur, situado en el muslo, es el hueso más largo y uno de los más resistentes.",
+    "category": "Cuerpo humano",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_053",
+    "question": "El esmalte dental es el tejido más duro del cuerpo humano.",
+    "correctAnswer": true,
+    "explanation": "El esmalte dental tiene una gran mineralización y es más duro que el hueso.",
+    "category": "Cuerpo humano",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_054",
+    "question": "Los glóbulos rojos humanos tienen núcleo.",
+    "correctAnswer": false,
+    "explanation": "Los glóbulos rojos maduros humanos carecen de núcleo, lo que les permite transportar más hemoglobina.",
+    "category": "Cuerpo humano",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_055",
+    "question": "El hígado puede regenerar parte de su tejido.",
+    "correctAnswer": true,
+    "explanation": "El hígado tiene una notable capacidad de regeneración tras lesiones o resecciones parciales.",
+    "category": "Cuerpo humano",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_056",
+    "question": "El ser humano usa solo el 10% del cerebro.",
+    "correctAnswer": false,
+    "explanation": "Es un mito; distintas áreas cerebrales se activan según la tarea y el cerebro trabaja de forma distribuida.",
+    "category": "Cuerpo humano",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_057",
+    "question": "Las huellas dactilares de los gemelos idénticos son exactamente iguales.",
+    "correctAnswer": false,
+    "explanation": "Los gemelos idénticos comparten ADN, pero sus huellas se forman también por factores del desarrollo intrauterino.",
+    "category": "Cuerpo humano",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_058",
+    "question": "El estómago humano produce ácido clorhídrico.",
+    "correctAnswer": true,
+    "explanation": "El ácido clorhídrico ayuda a la digestión y a destruir microorganismos ingeridos.",
+    "category": "Cuerpo humano",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_059",
+    "question": "La sangre humana es azul dentro de las venas y roja al salir.",
+    "correctAnswer": false,
+    "explanation": "La sangre siempre es roja; cambia de tono según su oxigenación, pero no se vuelve azul.",
+    "category": "Cuerpo humano",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_060",
+    "question": "El corazón humano tiene cuatro cavidades.",
+    "correctAnswer": true,
+    "explanation": "Tiene dos aurículas y dos ventrículos.",
+    "category": "Cuerpo humano",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_061",
+    "question": "Los caballitos de mar macho pueden gestar las crías.",
+    "correctAnswer": true,
+    "explanation": "En los caballitos de mar, el macho lleva los huevos en una bolsa incubadora hasta el nacimiento.",
+    "category": "Animales",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_062",
+    "question": "Las abejas pueden reconocer rostros humanos en ciertos experimentos.",
+    "correctAnswer": true,
+    "explanation": "Estudios de aprendizaje visual muestran que las abejas pueden distinguir patrones parecidos a rostros.",
+    "category": "Animales",
+    "difficulty": "legendary"
+  },
+  {
+    "id": "cq_063",
+    "question": "Los cuervos pueden usar herramientas.",
+    "correctAnswer": true,
+    "explanation": "Algunas especies de cuervos son capaces de fabricar o usar herramientas para obtener alimento.",
+    "category": "Animales",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_064",
+    "question": "Los koalas son osos.",
+    "correctAnswer": false,
+    "explanation": "Los koalas son marsupiales, no pertenecen a la familia de los osos.",
+    "category": "Animales",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_065",
+    "question": "Las medusas tienen cerebro centralizado como los mamíferos.",
+    "correctAnswer": false,
+    "explanation": "Las medusas poseen redes nerviosas, pero no un cerebro centralizado comparable al de los mamíferos.",
+    "category": "Animales",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_066",
+    "question": "Las jirafas tienen el mismo número de vértebras cervicales que los humanos.",
+    "correctAnswer": true,
+    "explanation": "La mayoría de mamíferos, incluidas jirafas y humanos, tienen siete vértebras cervicales.",
+    "category": "Animales",
+    "difficulty": "legendary"
+  },
+  {
+    "id": "cq_067",
+    "question": "Las ranas beben agua principalmente por la boca.",
+    "correctAnswer": false,
+    "explanation": "Muchas ranas absorben agua a través de la piel, especialmente por una zona ventral especializada.",
+    "category": "Animales",
+    "difficulty": "legendary"
+  },
+  {
+    "id": "cq_068",
+    "question": "Las estrellas de mar pueden regenerar brazos perdidos en algunas especies.",
+    "correctAnswer": true,
+    "explanation": "Muchas estrellas de mar pueden regenerar partes del cuerpo, aunque depende de la especie y la lesión.",
+    "category": "Animales",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_069",
+    "question": "Los elefantes no pueden saltar como lo hacen muchos otros mamíferos.",
+    "correctAnswer": true,
+    "explanation": "Por su anatomía y gran masa, no realizan saltos con las cuatro patas en el aire.",
+    "category": "Animales",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_070",
+    "question": "Los flamencos nacen ya de color rosa intenso.",
+    "correctAnswer": false,
+    "explanation": "Nacen grisáceos o blanquecinos y adquieren el color por pigmentos de su dieta.",
+    "category": "Animales",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_071",
+    "question": "La imprenta de Gutenberg se desarrolló antes del descubrimiento europeo de América en 1492.",
+    "correctAnswer": true,
+    "explanation": "La imprenta de tipos móviles de Gutenberg se desarrolló a mediados del siglo XV, antes de 1492.",
+    "category": "Historia",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_072",
+    "question": "La peste negra afectó a Europa en el siglo XIV.",
+    "correctAnswer": true,
+    "explanation": "La gran pandemia de peste negra golpeó Europa especialmente entre 1347 y 1351.",
+    "category": "Historia",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_073",
+    "question": "El Imperio romano de Occidente cayó antes que el Imperio romano de Oriente.",
+    "correctAnswer": true,
+    "explanation": "Occidente cayó en 476, mientras que Oriente, conocido como Imperio bizantino, perduró hasta 1453.",
+    "category": "Historia",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_074",
+    "question": "La Revolución francesa comenzó en el siglo XVIII.",
+    "correctAnswer": true,
+    "explanation": "La Revolución francesa se inició en 1789.",
+    "category": "Historia",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_075",
+    "question": "La Primera Guerra Mundial comenzó después de la Segunda Guerra Mundial.",
+    "correctAnswer": false,
+    "explanation": "La Primera Guerra Mundial comenzó en 1914; la Segunda empezó en 1939.",
+    "category": "Historia",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_076",
+    "question": "La escritura cuneiforme se desarrolló en Mesopotamia.",
+    "correctAnswer": true,
+    "explanation": "La escritura cuneiforme surgió en la antigua Mesopotamia, especialmente asociada a los sumerios.",
+    "category": "Historia",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_077",
+    "question": "Los Juegos Olímpicos modernos comenzaron en Atenas en 1896.",
+    "correctAnswer": true,
+    "explanation": "La primera edición moderna de los Juegos Olímpicos se celebró en Atenas en 1896.",
+    "category": "Historia",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_078",
+    "question": "La ciudad de Estambul se llamó Constantinopla durante siglos.",
+    "correctAnswer": true,
+    "explanation": "Antes de adoptar oficialmente el nombre de Estambul, la ciudad fue conocida como Constantinopla.",
+    "category": "Historia",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_079",
+    "question": "La brújula fue inventada originalmente en Europa medieval.",
+    "correctAnswer": false,
+    "explanation": "La brújula magnética se originó en China antes de su difusión a otras regiones.",
+    "category": "Historia",
+    "difficulty": "legendary"
+  },
+  {
+    "id": "cq_080",
+    "question": "La pólvora se inventó originalmente en China.",
+    "correctAnswer": true,
+    "explanation": "La pólvora fue desarrollada en China y luego se difundió hacia otras partes del mundo.",
+    "category": "Historia",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_081",
+    "question": "El ajedrez tiene su origen histórico en la India.",
+    "correctAnswer": true,
+    "explanation": "El antecesor del ajedrez moderno, el chaturanga, surgió en la India.",
+    "category": "Cultura",
+    "difficulty": "legendary"
+  },
+  {
+    "id": "cq_082",
+    "question": "El sudoku fue inventado originalmente en Japón.",
+    "correctAnswer": false,
+    "explanation": "Aunque se popularizó en Japón, sus antecedentes modernos se publicaron antes en revistas de pasatiempos occidentales.",
+    "category": "Cultura",
+    "difficulty": "legendary"
+  },
+  {
+    "id": "cq_083",
+    "question": "El violín tiene normalmente cuatro cuerdas.",
+    "correctAnswer": true,
+    "explanation": "El violín estándar tiene cuatro cuerdas afinadas en quintas.",
+    "category": "Cultura",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_084",
+    "question": "El alfabeto griego incluye letras que se usan habitualmente en matemáticas y ciencia.",
+    "correctAnswer": true,
+    "explanation": "Letras como alfa, beta, gamma, pi o sigma se usan frecuentemente en notación científica.",
+    "category": "Cultura",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_085",
+    "question": "La palabra ‘robot’ procede de una obra teatral checa.",
+    "correctAnswer": true,
+    "explanation": "El término se popularizó en la obra R.U.R. de Karel Čapek, publicada en 1920.",
+    "category": "Cultura",
+    "difficulty": "legendary"
+  },
+  {
+    "id": "cq_086",
+    "question": "El código Morse solo utiliza puntos y rayas, sin pausas relevantes.",
+    "correctAnswer": false,
+    "explanation": "Las pausas son esenciales para separar letras y palabras en código Morse.",
+    "category": "Tecnología",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_087",
+    "question": "El primer correo electrónico se envió antes de que existiera la web.",
+    "correctAnswer": true,
+    "explanation": "El correo electrónico es anterior a la World Wide Web, que se desarrolló décadas después.",
+    "category": "Tecnología",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_088",
+    "question": "Internet y la World Wide Web son exactamente lo mismo.",
+    "correctAnswer": false,
+    "explanation": "Internet es la red global; la Web es un servicio que funciona sobre Internet.",
+    "category": "Tecnología",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_089",
+    "question": "Un byte suele estar formado por ocho bits.",
+    "correctAnswer": true,
+    "explanation": "En la informática moderna, un byte se define normalmente como un conjunto de 8 bits.",
+    "category": "Tecnología",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_090",
+    "question": "El lenguaje HTML es un lenguaje de marcado, no un lenguaje de programación general.",
+    "correctAnswer": true,
+    "explanation": "HTML estructura contenido; no tiene lógica de programación general como Java, Python o Dart.",
+    "category": "Tecnología",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_091",
+    "question": "La moneda de Japón es el yuan.",
+    "correctAnswer": false,
+    "explanation": "La moneda de Japón es el yen; el yuan corresponde a China.",
+    "category": "Geografía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_092",
+    "question": "Suiza pertenece a la Unión Europea.",
+    "correctAnswer": false,
+    "explanation": "Suiza no es miembro de la Unión Europea, aunque mantiene numerosos acuerdos con ella.",
+    "category": "Geografía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_093",
+    "question": "Noruega no pertenece a la Unión Europea.",
+    "correctAnswer": true,
+    "explanation": "Noruega forma parte del Espacio Económico Europeo, pero no de la Unión Europea.",
+    "category": "Geografía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_094",
+    "question": "El Vaticano es el Estado soberano más pequeño del mundo por superficie.",
+    "correctAnswer": true,
+    "explanation": "La Ciudad del Vaticano es reconocida como el Estado soberano más pequeño por área.",
+    "category": "Geografía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_095",
+    "question": "Lisboa está más al oeste que Madrid.",
+    "correctAnswer": true,
+    "explanation": "Lisboa se encuentra en la costa atlántica portuguesa y está más al oeste que Madrid.",
+    "category": "Geografía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_096",
+    "question": "El idioma oficial de Brasil es el español.",
+    "correctAnswer": false,
+    "explanation": "El idioma oficial de Brasil es el portugués.",
+    "category": "Geografía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_097",
+    "question": "El canal de Panamá conecta el océano Atlántico con el Pacífico.",
+    "correctAnswer": true,
+    "explanation": "El canal permite el paso marítimo entre ambos océanos a través del istmo de Panamá.",
+    "category": "Geografía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_098",
+    "question": "El canal de Suez conecta el mar Mediterráneo con el mar Rojo.",
+    "correctAnswer": true,
+    "explanation": "El canal de Suez une el Mediterráneo y el mar Rojo, facilitando el tráfico entre Europa y Asia.",
+    "category": "Geografía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_099",
+    "question": "La capital de Australia es Sídney.",
+    "correctAnswer": false,
+    "explanation": "La capital de Australia es Canberra, aunque Sídney es una de sus ciudades más conocidas.",
+    "category": "Geografía",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cq_100",
+    "question": "La capital de Canadá es Toronto.",
+    "correctAnswer": false,
+    "explanation": "La capital de Canadá es Ottawa; Toronto es la ciudad más poblada del país.",
+    "category": "Geografía",
+    "difficulty": "hard"
+  }
+]

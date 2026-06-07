@@ -1,0 +1,91 @@
+date,id,question,correctAnswer,explanation,category
+2026-06-01,q001,¿Los antibióticos curan la gripe?,false,"La gripe está causada por virus. Los antibióticos actúan contra bacterias, no contra virus.",salud
+2026-06-01,q002,¿Crujir los dedos produce artritis?,false,No hay evidencia sólida de que crujirse los dedos cause artritis. El sonido suele deberse a cambios de presión en la articulación.,salud
+2026-06-01,q003,¿El ser humano solo usa el 10% del cerebro?,false,Usamos muchas áreas cerebrales a lo largo del día. El cerebro funciona de forma distribuida y coordinada.,ciencia
+2026-06-02,q004,¿El azúcar vuelve hiperactivos a los niños?,false,"Los estudios no han demostrado que el azúcar provoque hiperactividad por sí mismo. La percepción suele relacionarse con el contexto, como fiestas o celebraciones.",salud
+2026-06-02,q005,¿Afeitarse hace que el pelo crezca más fuerte?,false,Afeitar el pelo no cambia su grosor ni su velocidad de crecimiento. Puede parecer más grueso porque la punta queda cortada de forma recta.,cuerpo
+2026-06-02,q006,¿Los peces tienen memoria de solo 3 segundos?,false,Muchas especies de peces pueden recordar información durante semanas o meses y aprender tareas complejas.,animales
+2026-06-03,q007,¿Dormir con plantas en la habitación es peligroso?,false,"Las plantas consumen algo de oxígeno por la noche, pero en cantidades mínimas y no peligrosas para una persona.",salud
+2026-06-03,q008,¿La vitamina C cura el resfriado?,false,"La vitamina C no cura el resfriado. En algunas personas puede reducir ligeramente la duración, pero no elimina la infección de forma inmediata.",salud
+2026-06-03,q009,¿Los murciélagos son ciegos?,false,"Los murciélagos pueden ver. Además, muchas especies usan ecolocalización para orientarse en la oscuridad.",animales
+2026-06-04,q010,¿Las zanahorias mejoran la visión nocturna de forma espectacular?,false,"Las zanahorias aportan vitamina A, importante para la salud visual, pero no otorgan visión nocturna extraordinaria.",alimentación
+2026-06-04,q011,¿El agua hierve siempre a 100 grados Celsius?,false,"El punto de ebullición depende de la presión atmosférica. A mayor altitud, el agua hierve a menor temperatura.",ciencia
+2026-06-04,q012,¿El chocolate produce acné directamente?,false,El acné depende de múltiples factores. No hay una relación directa y universal entre comer chocolate y tener acné.,salud
+2026-06-05,q013,¿Los camaleones cambian de color solo para camuflarse?,false,"Los camaleones también cambian de color por temperatura, estado emocional, comunicación y señales sociales.",animales
+2026-06-05,q014,¿Leer con poca luz daña permanentemente la vista?,false,"Leer con poca luz puede cansar los ojos, pero no suele causar daño permanente en la visión.",salud
+2026-06-05,q015,¿El café deshidrata gravemente?,false,"El café tiene efecto diurético leve, pero también aporta líquido. En consumo moderado no causa deshidratación grave.",alimentación
+2026-06-06,q016,¿Las uñas siguen creciendo después de morir?,false,"No siguen creciendo. La piel se deshidrata y se retrae, lo que puede hacer que parezcan más largas.",cuerpo
+2026-06-06,q017,¿Los rayos nunca caen dos veces en el mismo sitio?,false,"Los rayos pueden caer repetidamente en el mismo lugar, especialmente en estructuras altas como torres o edificios.",ciencia
+2026-06-06,q018,¿Los gatos siempre caen de pie?,false,"Los gatos tienen reflejo de enderezamiento, pero no siempre caen de pie ni están libres de lesiones.",animales
+2026-06-07,q019,¿Comer de noche engorda más que comer de día?,false,Lo que más influye es el balance total de energía y hábitos generales. La hora por sí sola no determina el aumento de peso.,alimentación
+2026-06-07,q020,¿El pelo y las uñas están vivos?,false,La parte visible del pelo y las uñas está formada por células queratinizadas sin vida. La zona de crecimiento sí está activa.,cuerpo
+2026-06-07,q021,¿La miel nunca se estropea en condiciones adecuadas?,true,"La miel puede conservarse durante muchísimo tiempo por su baja humedad y acidez, siempre que esté bien almacenada.",alimentación
+2026-06-08,q022,¿El sol es amarillo en realidad?,false,"Desde el espacio, el Sol se ve prácticamente blanco. La atmósfera terrestre modifica su color aparente.",ciencia
+2026-06-08,q023,¿Los perros ven solo en blanco y negro?,false,"Los perros ven colores, aunque de forma diferente a los humanos. Distinguen especialmente tonos azulados y amarillentos.",animales
+2026-06-08,q024,¿Beber agua con limón en ayunas adelgaza?,false,"Puede hidratar, pero no quema grasa ni produce pérdida de peso por sí solo.",alimentación
+2026-06-09,q025,¿El cerebro no siente dolor directamente?,true,"El tejido cerebral no tiene receptores del dolor como la piel. El dolor de cabeza suele originarse en vasos, meninges u otras estructuras.",ciencia
+2026-06-09,q026,¿La lengua tiene zonas separadas para cada sabor?,false,"Todas las zonas de la lengua con papilas gustativas pueden detectar varios sabores, aunque con distinta sensibilidad.",cuerpo
+2026-06-09,q027,¿Las vacunas causan la enfermedad que previenen?,false,La mayoría de vacunas no causan la enfermedad. Entrenan al sistema inmunitario para reconocer un agente infeccioso.,salud
+2026-06-10,q028,¿Los elefantes no pueden saltar?,true,"Los elefantes no saltan como otros animales debido a su gran peso, estructura corporal y forma de desplazarse.",animales
+2026-06-10,q029,¿El pan integral siempre tiene menos calorías que el pan blanco?,false,"El pan integral puede tener calorías similares al blanco, aunque suele aportar más fibra y saciedad.",alimentación
+2026-06-10,q030,¿El estrés puede afectar al sueño?,true,"El estrés puede dificultar conciliar el sueño, provocar despertares y empeorar la calidad del descanso.",salud
+2026-06-11,q031,¿El cuerpo humano tiene más bacterias que células humanas?,true,"El cuerpo alberga una gran cantidad de microorganismos. Las estimaciones varían, pero el microbioma es muy numeroso e importante.",ciencia
+2026-06-11,q032,¿Los pingüinos viven con osos polares?,false,Los pingüinos viven en el hemisferio sur y los osos polares en el Ártico. No comparten hábitat natural.,animales
+2026-06-11,q033,¿Tragar chicle tarda siete años en digerirse?,false,"El chicle no se digiere igual que otros alimentos, pero normalmente atraviesa el sistema digestivo y se elimina en pocos días.",salud
+2026-06-12,q034,¿La sangre dentro del cuerpo es azul?,false,La sangre es roja. Puede verse azulada a través de la piel por cómo se absorbe y refleja la luz.,cuerpo
+2026-06-12,q035,¿Los humanos brillan débilmente en la oscuridad?,true,"El cuerpo humano emite una luz extremadamente débil por reacciones metabólicas, aunque es imperceptible para nuestros ojos.",ciencia
+2026-06-12,q036,¿Las avestruces esconden la cabeza bajo tierra cuando tienen miedo?,false,Las avestruces no entierran la cabeza por miedo. Este mito probablemente viene de verlas inclinarse para cuidar huevos o alimentarse.,animales
+2026-06-13,q037,¿El desayuno es obligatorio para todo el mundo?,false,"El desayuno puede ser útil para muchas personas, pero no es obligatorio para todos. Depende de hábitos, salud y necesidades individuales.",alimentación
+2026-06-13,q038,¿Las huellas dactilares son únicas?,true,Las huellas dactilares tienen patrones extremadamente variables y se utilizan para identificación personal.,ciencia
+2026-06-13,q039,¿El frío por sí solo causa resfriados?,false,"Los resfriados los causan virus. El frío puede favorecer ciertas condiciones, pero no produce la infección por sí mismo.",salud
+2026-06-14,q040,¿Los tiburones pueden detectar campos eléctricos?,true,Los tiburones tienen órganos sensoriales que les permiten detectar señales eléctricas débiles producidas por otros animales.,animales
+2026-06-14,q041,¿La comida picante provoca úlceras directamente?,false,"El picante puede irritar síntomas, pero muchas úlceras se relacionan con Helicobacter pylori o ciertos medicamentos.",salud
+2026-06-14,q042,¿Los diamantes están hechos de carbono?,true,Los diamantes son una forma cristalina del carbono formada bajo condiciones extremas de presión y temperatura.,ciencia
+2026-06-15,q043,¿La cafeína empieza a actuar inmediatamente al beber café?,false,"La cafeína tarda un tiempo en absorberse. Sus efectos suelen notarse tras unos minutos, no de forma instantánea.",alimentación
+2026-06-15,q044,¿El corazón se detiene al estornudar?,false,"El corazón no se detiene al estornudar. Puede haber cambios breves en la presión o el ritmo, pero sigue latiendo.",salud
+2026-06-15,q045,¿Los pulpos tienen tres corazones?,true,Los pulpos tienen tres corazones: dos bombean sangre hacia las branquias y uno al resto del cuerpo.,animales
+2026-06-16,q046,¿Los humanos tenemos cinco sentidos y nada más?,false,"Además de vista, oído, olfato, gusto y tacto, percibimos equilibrio, temperatura, dolor y posición del cuerpo, entre otros.",cuerpo
+2026-06-16,q047,¿El agua pura conduce muy bien la electricidad?,false,El agua pura conduce mal. Lo que aumenta la conducción son minerales e iones disueltos.,ciencia
+2026-06-16,q048,¿El yogur siempre es probiótico?,false,No todos los yogures contienen microorganismos probióticos con beneficios demostrados. Depende de las cepas y del producto.,alimentación
+2026-06-17,q049,¿Las abejas pueden reconocer rostros humanos?,true,"Algunos estudios han mostrado que las abejas pueden aprender patrones visuales complejos, incluidos rostros, bajo ciertas condiciones.",animales
+2026-06-17,q050,¿La piel se renueva constantemente?,true,La piel se renueva de forma continua. Las células de las capas superficiales se desprenden y son reemplazadas por otras nuevas.,cuerpo
+2026-06-17,q051,¿El microondas destruye todos los nutrientes de los alimentos?,false,"El microondas no destruye todos los nutrientes. De hecho, al cocinar rápido y con poca agua puede conservar algunos mejor que otros métodos.",alimentación
+2026-06-18,q052,¿El Everest crece lentamente?,true,"El Everest y el Himalaya siguen elevándose lentamente debido al movimiento de placas tectónicas, aunque también sufren erosión.",ciencia
+2026-06-18,q053,¿Los delfines duermen con medio cerebro despierto?,true,Los delfines pueden descansar un hemisferio cerebral mientras el otro permanece activo para respirar y vigilar el entorno.,animales
+2026-06-18,q054,¿Tomar antibióticos sin necesitarlos favorece resistencias?,true,"El uso innecesario de antibióticos contribuye a que las bacterias desarrollen resistencia, un problema importante de salud pública.",salud
+2026-06-19,q055,¿La leche aumenta la mucosidad durante un resfriado?,false,"La leche puede dejar sensación de espesor en la boca, pero no se ha demostrado que aumente de forma significativa la producción de moco.",alimentación
+2026-06-19,q056,¿Los músculos se convierten en grasa si dejas de entrenar?,false,"Músculo y grasa son tejidos diferentes. Al dejar de entrenar puede bajar masa muscular y subir grasa, pero uno no se transforma en el otro.",cuerpo
+2026-06-19,q057,¿La Luna tiene terremotos?,true,"En la Luna se producen moonquakes o lunamotos, originados por mareas gravitacionales, cambios térmicos e impactos.",ciencia
+2026-06-20,q058,¿Las vacas tienen cuatro estómagos independientes?,false,"Las vacas tienen un estómago con cuatro compartimentos, no cuatro estómagos completamente separados.",animales
+2026-06-20,q059,¿El alcohol calienta realmente el cuerpo?,false,"El alcohol puede dar sensación de calor al dilatar vasos superficiales, pero favorece la pérdida de calor corporal.",salud
+2026-06-20,q060,¿La pasta engorda siempre?,false,"La pasta no engorda por sí sola. Depende de la cantidad, el acompañamiento y el balance total de la dieta.",alimentación
+2026-06-21,q061,¿El sudor elimina muchas toxinas del cuerpo?,false,El sudor regula principalmente la temperatura. La eliminación de sustancias de desecho depende sobre todo del hígado y los riñones.,cuerpo
+2026-06-21,q062,¿El sonido viaja más rápido en el agua que en el aire?,true,El sonido viaja más rápido en el agua que en el aire porque las moléculas están más próximas y transmiten mejor la vibración.,ciencia
+2026-06-21,q063,¿Los koalas duermen muchas horas al día?,true,"Los koalas pueden dormir gran parte del día, en parte por su dieta basada en hojas de eucalipto de bajo aporte energético.",animales
+2026-06-22,q064,¿El azúcar moreno siempre es mucho más saludable que el blanco?,false,El azúcar moreno y el blanco son muy similares nutricionalmente. La diferencia en minerales suele ser pequeña.,alimentación
+2026-06-22,q065,¿La miopía puede empeorar con el crecimiento?,true,"La miopía puede progresar durante la infancia y adolescencia, aunque su evolución varía entre personas.",salud
+2026-06-22,q066,¿Un año luz mide tiempo?,false,Un año luz es una unidad de distancia: lo que recorre la luz en un año.,ciencia
+2026-06-23,q067,¿Las jirafas tienen el mismo número de vértebras cervicales que los humanos?,true,"Las jirafas, como los humanos, suelen tener siete vértebras cervicales, aunque las suyas son mucho más largas.",animales
+2026-06-23,q068,¿El hipo tiene una función clara en adultos?,false,El hipo es una contracción involuntaria del diafragma. En adultos no tiene una función clara demostrada.,cuerpo
+2026-06-23,q069,¿Congelar alimentos mata todos los microorganismos?,false,"Congelar ralentiza o detiene el crecimiento de muchos microorganismos, pero no siempre los elimina por completo.",alimentación
+2026-06-24,q070,¿Las medusas tienen cerebro?,false,Las medusas no tienen cerebro centralizado. Poseen redes nerviosas simples que coordinan sus movimientos y respuestas.,animales
+2026-06-24,q071,¿El cuerpo humano produce vitamina D con ayuda del sol?,true,"La piel puede producir vitamina D cuando recibe radiación ultravioleta B del sol, aunque influyen muchos factores.",salud
+2026-06-24,q072,¿La Tierra está perfectamente quieta en el espacio?,false,"La Tierra rota sobre su eje, orbita alrededor del Sol y se mueve junto al sistema solar dentro de la galaxia.",ciencia
+2026-06-25,q073,¿Todos los carbohidratos son malos?,false,Los carbohidratos son una fuente importante de energía. Su calidad y cantidad dependen del alimento y del contexto de la dieta.,alimentación
+2026-06-25,q074,¿Las lágrimas tienen la misma composición siempre?,false,"Las lágrimas pueden variar según sean basales, reflejas o emocionales, con diferencias en proteínas y otros componentes.",cuerpo
+2026-06-25,q075,¿Las hormigas pueden levantar varias veces su propio peso?,true,Muchas hormigas pueden transportar cargas varias veces superiores a su peso gracias a su pequeño tamaño y estructura corporal.,animales
+2026-06-26,q076,¿El ADN de todas las personas es exactamente igual?,false,"Los humanos compartimos gran parte del ADN, pero existen variaciones genéticas que nos diferencian.",ciencia
+2026-06-26,q077,¿Los alimentos sin gluten son siempre más saludables?,false,"Los alimentos sin gluten son necesarios para personas con celiaquía o sensibilidad, pero no son automáticamente más saludables para todos.",alimentación
+2026-06-26,q078,¿La fiebre siempre debe bajarse inmediatamente?,false,"La fiebre es una respuesta del organismo. Debe valorarse según edad, síntomas y situación clínica, no solo por el número.",salud
+2026-06-27,q079,¿Los caballos pueden dormir de pie?,true,"Los caballos pueden dormir de pie gracias a un mecanismo que bloquea sus articulaciones, aunque también necesitan descansar tumbados en fases profundas.",animales
+2026-06-27,q080,¿Las pupilas cambian de tamaño con la luz?,true,Las pupilas se contraen con mucha luz y se dilatan en oscuridad para regular la entrada de luz al ojo.,cuerpo
+2026-06-27,q081,¿El sonido no puede viajar en el vacío?,true,El sonido necesita un medio material para propagarse. En el vacío no hay partículas que transmitan la vibración.,ciencia
+2026-06-28,q082,¿El aceite de oliva pierde todas sus propiedades al calentarse?,false,"El aceite de oliva puede perder algunos compuestos con calor intenso, pero no pierde todas sus propiedades al cocinarse correctamente.",alimentación
+2026-06-28,q083,¿El sueño ayuda a consolidar recuerdos?,true,"Durante el sueño el cerebro procesa y consolida información, lo que puede ayudar al aprendizaje y la memoria.",salud
+2026-06-28,q084,¿Los cuervos pueden usar herramientas?,true,Algunas especies de cuervos son capaces de usar y modificar herramientas para obtener alimento.,animales
+2026-06-29,q085,¿El cuerpo humano contiene más agua que cualquier otro componente?,true,El agua es uno de los principales componentes del cuerpo humano y representa una gran proporción del peso corporal.,cuerpo
+2026-06-29,q086,¿La luz del Sol tarda unos minutos en llegar a la Tierra?,true,La luz solar tarda aproximadamente algo más de ocho minutos en llegar a la Tierra.,ciencia
+2026-06-29,q087,¿Comer fruta por la noche es malo?,false,"Comer fruta por la noche no es malo por sí mismo. Depende de la dieta total, preferencias y necesidades de cada persona.",alimentación
+2026-06-30,q088,¿Las ranas beben agua por la boca como los humanos?,false,"Muchas ranas absorben agua a través de la piel, especialmente por una zona especializada del abdomen.",animales
+2026-06-30,q089,¿Los bostezos pueden contagiarse socialmente?,true,"El bostezo contagioso existe en humanos y algunos animales, y se relaciona con mecanismos sociales y de atención.",cuerpo
+2026-06-30,q090,¿Las estaciones se deben a que la Tierra está más cerca o más lejos del Sol?,false,"Las estaciones se deben principalmente a la inclinación del eje terrestre, no a la distancia al Sol.",ciencia
