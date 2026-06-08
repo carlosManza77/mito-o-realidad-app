@@ -13,6 +13,11 @@ import '../results/results_page.dart';
 
 import '../notifications/app_notification_service.dart';
 import '../notifications/widgets/notification_bell.dart';
+import '../../core/avatars/app_avatar.dart';
+import '../../core/widgets/character_message_card.dart';
+
+import '../../core/sounds/app_sound_service.dart';
+import '../../core/widgets/animated_game_button.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -71,19 +76,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   String _avatarEmoji(String avatar) {
-    switch (avatar) {
-      case 'fox':
-        return '🦊';
-      case 'lion':
-        return '🦁';
-      case 'panda':
-        return '🐼';
-      case 'wolf':
-        return '🐺';
-      case 'owl':
-      default:
-        return '🦉';
-    }
+    return AppAvatar.fromId(avatar).emoji;
   }
 
   double _leagueProgress(int points) {
@@ -133,6 +126,15 @@ class _HomePageState extends State<HomePage> {
             final hasPlayedToday = homeData.hasPlayedToday;
             final pendingChallenges = homeData.pendingChallenges;
             final notificationsCount = homeData.notificationsCount;
+            final nextLeagueText = _nextLeagueText(userProfile.points);
+
+            final character = pendingChallenges > 0
+                ? AppCharacter.mythos
+                : AppCharacter.nova;
+
+            final characterMessage = pendingChallenges > 0
+                ? 'Jejeje... tienes $pendingChallenges desafío${pendingChallenges > 1 ? 's' : ''} pendiente${pendingChallenges > 1 ? 's' : ''}. ¿Te atreves a responder?'
+                : 'Vas muy bien. $nextLeagueText';
 
             return ListView(
               padding: const EdgeInsets.all(20),
@@ -161,7 +163,23 @@ class _HomePageState extends State<HomePage> {
                   elo: userProfile.elo,
                   points: userProfile.points,
                   progress: _leagueProgress(userProfile.points),
-                  nextLeagueText: _nextLeagueText(userProfile.points),
+                  nextLeagueText: nextLeagueText,
+                ),
+                const SizedBox(height: 14),
+                CharacterMessageCard(
+                  character: character,
+                  expression: pendingChallenges > 0
+                      ? AppCharacterExpression.laugh
+                      : AppCharacterExpression.happy,
+                  message: characterMessage,
+                  onTap: pendingChallenges > 0
+                      ? () {
+                    _openPage(
+                      context,
+                      const FriendsPage(),
+                    );
+                  }
+                      : null,
                 ),
                 const SizedBox(height: 18),
                 Row(
@@ -308,23 +326,43 @@ class _HeroProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final leagueIcon = switch (league) {
+      'Plata' => '🥈',
+      'Oro' => '🥇',
+      'Diamante' => '💎',
+      _ => '🥉',
+    };
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOutBack,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: const Color(0xFF161B22),
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(30),
         border: Border.all(
-          color: AppColors.primary.withAlpha(80),
+          color: AppColors.primary.withAlpha(100),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withAlpha(35),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text(
-                avatar,
-                style: const TextStyle(fontSize: 54),
+              AnimatedScale(
+                duration: const Duration(milliseconds: 250),
+                scale: 1.05,
+                child: Text(
+                  avatar,
+                  style: const TextStyle(fontSize: 58),
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -339,12 +377,23 @@ class _HeroProfileCard extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '$league · ELO $elo',
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 15,
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withAlpha(35),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '$leagueIcon $league · ELO $elo',
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],
@@ -352,32 +401,45 @@ class _HeroProfileCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 22),
           Text(
             nextLeagueText,
             style: const TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 15,
+              fontSize: 16,
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(999),
             child: LinearProgressIndicator(
               value: progress.clamp(0, 1),
-              minHeight: 10,
+              minHeight: 14,
               backgroundColor: const Color(0xFF30363D),
               color: AppColors.primary,
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            '$points puntos acumulados',
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 13,
-            ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Text(
+                '$points puntos',
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '${(progress.clamp(0, 1) * 100).round()}%',
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -425,25 +487,31 @@ class _DailyChallengeCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: ElevatedButton(
-              onPressed: onTap,
-              style: ElevatedButton.styleFrom(
-                backgroundColor:
-                hasPlayedToday ? const Color(0xFF30363D) : Colors.white,
-                foregroundColor:
-                hasPlayedToday ? Colors.white : AppColors.primary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
+          AnimatedGameButton(
+            onTap: () async {
+              await AppSoundService.playTap();
+              onTap();
+            },
+            child: SizedBox(
+              width: double.infinity,
+              height: 56,
+              child: ElevatedButton(
+                onPressed: () {},
+                style: ElevatedButton.styleFrom(
+                  backgroundColor:
+                  hasPlayedToday ? const Color(0xFF30363D) : Colors.white,
+                  foregroundColor:
+                  hasPlayedToday ? Colors.white : AppColors.primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
                 ),
-              ),
-              child: Text(
-                hasPlayedToday ? 'VER ESTADO' : 'JUGAR AHORA',
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
+                child: Text(
+                  hasPlayedToday ? 'VER ESTADO' : 'JUGAR AHORA',
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
@@ -522,58 +590,66 @@ class _HomeActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: const Color(0xFF161B22),
-          borderRadius: BorderRadius.circular(22),
-          border: highlight
-              ? Border.all(
-            color: AppColors.primary.withAlpha(90),
-          )
-              : null,
-        ),
-        child: Row(
-          children: [
-            Text(
-              icon,
-              style: const TextStyle(fontSize: 32),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 14,
-                      height: 1.3,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(
-              Icons.chevron_right,
-              color: AppColors.textSecondary,
-            ),
-          ],
-        ),
+    final card = Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFF161B22),
+        borderRadius: BorderRadius.circular(22),
+        border: highlight
+            ? Border.all(
+          color: AppColors.primary.withAlpha(90),
+        )
+            : null,
       ),
+      child: Row(
+        children: [
+          Text(
+            icon,
+            style: const TextStyle(fontSize: 32),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 14,
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Icon(
+            Icons.chevron_right,
+            color: AppColors.textSecondary,
+          ),
+        ],
+      ),
+    );
+
+    if (onTap == null) {
+      return card;
+    }
+
+    return AnimatedGameButton(
+      onTap: () async {
+        await AppSoundService.playTap();
+        onTap!();
+      },
+      child: card,
     );
   }
 }

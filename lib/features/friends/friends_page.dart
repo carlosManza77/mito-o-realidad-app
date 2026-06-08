@@ -13,6 +13,7 @@ import '../challenges/models/challenge_model.dart';
 
 import '../achievements/achievement_service.dart';
 import '../achievements/widgets/achievement_unlocked_dialog.dart';
+import '../../core/avatars/app_avatar.dart';
 
 class FriendsPage extends StatefulWidget {
   const FriendsPage({super.key});
@@ -40,19 +41,7 @@ class _FriendsPageState extends State<FriendsPage> {
   }
 
   String _avatarEmoji(String avatar) {
-    switch (avatar) {
-      case 'fox':
-        return '🦊';
-      case 'lion':
-        return '🦁';
-      case 'panda':
-        return '🐼';
-      case 'wolf':
-        return '🐺';
-      case 'owl':
-      default:
-        return '🦉';
-    }
+    return AppAvatar.fromId(avatar).emoji;
   }
 
   String _requestId({

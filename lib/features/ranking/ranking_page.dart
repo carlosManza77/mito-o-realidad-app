@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_screen.dart';
+import '../../core/avatars/app_avatar.dart';
 
 class RankingPage extends StatelessWidget {
   const RankingPage({super.key});
@@ -27,19 +28,7 @@ class RankingPage extends StatelessWidget {
   }
 
   String _avatarEmoji(String avatar) {
-    switch (avatar) {
-      case 'fox':
-        return '🦊';
-      case 'lion':
-        return '🦁';
-      case 'panda':
-        return '🐼';
-      case 'wolf':
-        return '🐺';
-      case 'owl':
-      default:
-        return '🦉';
-    }
+    return AppAvatar.fromId(avatar).emoji;
   }
 
   @override

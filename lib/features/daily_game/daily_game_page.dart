@@ -7,6 +7,9 @@ import '../../core/theme/app_colors.dart';
 import 'models/daily_game_result_model.dart';
 import 'models/question_model.dart';
 import 'models/user_answer_model.dart';
+import '../../core/widgets/character_message_card.dart';
+import '../../core/sounds/app_sound_service.dart';
+import '../../core/widgets/animated_game_button.dart';
 
 class DailyGamePage extends StatefulWidget {
   const DailyGamePage({super.key});
@@ -132,6 +135,7 @@ class _DailyGamePageState extends State<DailyGamePage> {
       final answerRef =
       userRef.collection('daily_answers').doc(currentGameDay);
 
+      int streakToShow = 1;
       await FirebaseFirestore.instance.runTransaction((transaction) async {
         final userSnapshot = await transaction.get(userRef);
         final userData = userSnapshot.data();
@@ -159,6 +163,7 @@ class _DailyGamePageState extends State<DailyGamePage> {
         final newBestStreak = newStreak > currentBestStreak
             ? newStreak
             : currentBestStreak;
+        streakToShow = newStreak;
 
         transaction.set(answerRef, result.toFirestore());
 
@@ -172,12 +177,15 @@ class _DailyGamePageState extends State<DailyGamePage> {
       });
 
       if (!mounted) return;
+      await AppSoundService.playReward();
+      if (!mounted) return;
 
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (_) => DailyGameCompletedPage(
             totalAnswers: userAnswers.length,
+            streak: streakToShow,
           ),
         ),
       );
@@ -304,34 +312,44 @@ class _DailyGamePageState extends State<DailyGamePage> {
                     ),
                   ),
                   const SizedBox(height: 32),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 58,
-                    child: OutlinedButton(
-                      onPressed: () =>
-                          _answerQuestion(false, questions),
-                      child: const Text(
-                        'MITO',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
+                  AnimatedGameButton(
+                    onTap: () async {
+                      await AppSoundService.playTap();
+                      await _answerQuestion(false, questions);
+                    },
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 58,
+                      child: OutlinedButton(
+                        onPressed: () {},
+                        child: const Text(
+                          'MITO',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 58,
-                    child: ElevatedButton(
-                      onPressed: () =>
-                          _answerQuestion(true, questions),
-                      child: const Text(
-                        'REALIDAD',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
+                  AnimatedGameButton(
+                    onTap: () async {
+                      await AppSoundService.playTap();
+                      await _answerQuestion(true, questions);
+                    },
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 58,
+                      child: ElevatedButton(
+                        onPressed: () {},
+                        child: const Text(
+                          'REALIDAD',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
@@ -439,10 +457,35 @@ class _DailyGameMessagePage extends StatelessWidget {
 
 class DailyGameCompletedPage extends StatelessWidget {
   final int totalAnswers;
+  final int streak;
+
+  bool get _hasStreakChest {
+    return streak == 3 ||
+        streak == 7 ||
+        streak == 14 ||
+        streak == 30;
+  }
+
+  String get _chestTitle {
+    if (streak == 30) {
+      return 'Cofre legendario desbloqueado';
+    }
+
+    if (streak == 14) {
+      return 'Cofre épico desbloqueado';
+    }
+
+    if (streak == 7) {
+      return 'Cofre especial desbloqueado';
+    }
+
+    return 'Cofre de racha desbloqueado';
+  }
 
   const DailyGameCompletedPage({
     super.key,
     required this.totalAnswers,
+    required this.streak,
   });
 
   @override
@@ -455,13 +498,27 @@ class DailyGameCompletedPage extends StatelessWidget {
           child: Column(
             children: [
               const Spacer(),
-              const Text(
-                '🎉',
-                style: TextStyle(fontSize: 76),
+              Container(
+                width: 140,
+                height: 140,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withAlpha(35),
+                  borderRadius: BorderRadius.circular(40),
+                  border: Border.all(
+                    color: AppColors.primary.withAlpha(120),
+                    width: 2,
+                  ),
+                ),
+                child: const Center(
+                  child: Text(
+                    '🎉',
+                    style: TextStyle(fontSize: 82),
+                  ),
+                ),
               ),
               const SizedBox(height: 24),
               const Text(
-                'Reto completado',
+                '¡Misión completada!',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.textPrimary,
@@ -471,7 +528,7 @@ class DailyGameCompletedPage extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Has respondido $totalAnswers preguntas. Tus respuestas se revelarán mañana.',
+                'Has completado las $totalAnswers preguntas de hoy.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: AppColors.textSecondary,
@@ -480,8 +537,93 @@ class DailyGameCompletedPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
+              Container(
+                margin: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withAlpha(30),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: AppColors.primary.withAlpha(90),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      '🔥' * (streak > 5 ? 5 : streak),
+                      style: const TextStyle(fontSize: 34),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '$streak día${streak == 1 ? '' : 's'} seguidos',
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Nova está impresionada. Sigue así.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              const CharacterMessageCard(
+                character: AppCharacter.nova,
+                expression: AppCharacterExpression.celebrate,
+                message:
+                '¡Misión completada! Has mantenido tu racha. Mañana descubrirás si tú o la comunidad teníais razón.',
+              ),
+              if (_hasStreakChest) ...[
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF161B22),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: AppColors.gold.withAlpha(100),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      const Text(
+                        '🎁',
+                        style: TextStyle(fontSize: 56),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _chestTitle,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Muy pronto podrás abrir cofres y conseguir recompensas.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 14,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const Text(
-                'Entonces descubrirás si tú y la comunidad teníais razón.',
+                'Mañana descubrirás quién tenía razón: tú o la comunidad.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -491,7 +633,7 @@ class DailyGameCompletedPage extends StatelessWidget {
               ),
               const SizedBox(height: 32),
               const Text(
-                'Vuelve mañana para descubrir tus resultados.',
+                '🔥 No rompas tu racha. Vuelve mañana.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.primary,

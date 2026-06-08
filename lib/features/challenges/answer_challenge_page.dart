@@ -7,6 +7,7 @@ import 'models/challenge_model.dart';
 
 import '../achievements/achievement_service.dart';
 import '../achievements/widgets/achievement_unlocked_dialog.dart';
+import '../../core/sounds/app_sound_service.dart';
 
 class AnswerChallengePage extends StatefulWidget {
   final ChallengeModel challenge;
@@ -35,6 +36,12 @@ class _AnswerChallengePageState extends State<AnswerChallengePage> {
 
     try {
       final wasCorrect = _selectedAnswer == widget.challenge.correctAnswer;
+
+      if (wasCorrect) {
+        await AppSoundService.playSuccess();
+      } else {
+        await AppSoundService.playError();
+      }
 
       final challengeRef = FirebaseFirestore.instance
           .collection('friend_challenges')
@@ -101,6 +108,11 @@ class _AnswerChallengePageState extends State<AnswerChallengePage> {
       );
 
       if (mounted && unlockedAchievements.isNotEmpty) {
+
+        await AppSoundService.playAchievement();
+
+        if (!mounted) return;
+
         await showDialog(
           context: context,
           builder: (_) => AchievementUnlockedDialog(
