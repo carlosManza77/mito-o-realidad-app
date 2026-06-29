@@ -22,6 +22,7 @@ class ChallengeModel {
 
   final bool? receiverAnswer;
   final String status;
+  final String? winnerUserId;
 
   final int points;
 
@@ -46,6 +47,7 @@ class ChallengeModel {
     required this.difficulty,
     required this.receiverAnswer,
     required this.status,
+    required this.winnerUserId,
     required this.points,
     required this.createdAt,
     required this.answeredAt,
@@ -58,8 +60,34 @@ class ChallengeModel {
 
   bool get isExpired => status == ChallengeStatus.expired;
 
+  bool get hasExpired {
+    final expirationDate = expiresAt;
+
+    if (expirationDate == null) {
+      return false;
+    }
+
+    return expirationDate.isBefore(DateTime.now());
+  }
+
   bool get receiverWasCorrect =>
       receiverAnswer != null && receiverAnswer == correctAnswer;
+
+  bool get wasWonByReceiver => winnerUserId == toUserId;
+
+  bool get wasWonBySender => winnerUserId == fromUserId;
+
+  String get correctAnswerText => correctAnswer ? 'REALIDAD' : 'MITO';
+
+  String get receiverAnswerText {
+    final answer = receiverAnswer;
+
+    if (answer == null) {
+      return 'Sin responder';
+    }
+
+    return answer ? 'REALIDAD' : 'MITO';
+  }
 
   factory ChallengeModel.fromFirestore(
       DocumentSnapshot<Map<String, dynamic>> document,
@@ -72,26 +100,93 @@ class ChallengeModel {
 
     return ChallengeModel(
       id: document.id,
-      gameDay: data['gameDay'] ?? '',
-      fromUserId: data['fromUserId'] ?? '',
-      fromUsername: data['fromUsername'] ?? 'Usuario',
-      fromAvatar: data['fromAvatar'] ?? 'owl',
-      toUserId: data['toUserId'] ?? '',
-      toUsername: data['toUsername'] ?? 'Usuario',
-      toAvatar: data['toAvatar'] ?? 'owl',
-      questionId: data['questionId'] ?? '',
-      question: data['question'] ?? '',
+      gameDay: _readString(data['gameDay']),
+      fromUserId: _readString(data['fromUserId']),
+      fromUsername: _readString(
+        data['fromUsername'],
+        fallback: 'Usuario',
+      ),
+      fromAvatar: _readString(
+        data['fromAvatar'],
+        fallback: 'owl',
+      ),
+      toUserId: _readString(data['toUserId']),
+      toUsername: _readString(
+        data['toUsername'],
+        fallback: 'Usuario',
+      ),
+      toAvatar: _readString(
+        data['toAvatar'],
+        fallback: 'owl',
+      ),
+      questionId: _readString(data['questionId']),
+      question: _readString(data['question']),
       correctAnswer: data['correctAnswer'] == true,
-      explanation: data['explanation'] ?? '',
-      category: data['category'] ?? 'General',
-      difficulty: data['difficulty'] ?? 'hard',
-      receiverAnswer: data['receiverAnswer'],
-      status: data['status'] ?? ChallengeStatus.pending,
-      points: data['points'] ?? 15,
+      explanation: _readString(data['explanation']),
+      category: _readString(
+        data['category'],
+        fallback: 'General',
+      ),
+      difficulty: _readString(
+        data['difficulty'],
+        fallback: 'hard',
+      ),
+      receiverAnswer: _readNullableBool(data['receiverAnswer']),
+      status: _readString(
+        data['status'],
+        fallback: ChallengeStatus.pending,
+      ),
+      winnerUserId: _readNullableString(data['winnerUserId']),
+      points: _readInt(
+        data['points'],
+        fallback: 15,
+      ),
       createdAt: _timestampToDateTime(data['createdAt']),
       answeredAt: _timestampToDateTime(data['answeredAt']),
       expiresAt: _timestampToDateTime(data['expiresAt']),
     );
+  }
+
+  static String _readString(
+      dynamic value, {
+        String fallback = '',
+      }) {
+    if (value is String && value.trim().isNotEmpty) {
+      return value;
+    }
+
+    return fallback;
+  }
+
+  static String? _readNullableString(dynamic value) {
+    if (value is String && value.trim().isNotEmpty) {
+      return value;
+    }
+
+    return null;
+  }
+
+  static bool? _readNullableBool(dynamic value) {
+    if (value is bool) {
+      return value;
+    }
+
+    return null;
+  }
+
+  static int _readInt(
+      dynamic value, {
+        required int fallback,
+      }) {
+    if (value is int) {
+      return value;
+    }
+
+    if (value is num) {
+      return value.toInt();
+    }
+
+    return fallback;
   }
 
   static DateTime? _timestampToDateTime(dynamic value) {

@@ -1,1 +1,42 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"mito-o-realidad-76251","appId":"1:1094723258046:android:9062fa9abbd5919a85c0ef","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"mito-o-realidad-76251","configurations":{"android":"1:1094723258046:android:9062fa9abbd5919a85c0ef","ios":"1:1094723258046:ios:b4668b5190788b5585c0ef","macos":"1:1094723258046:ios:b4668b5190788b5585c0ef","web":"1:1094723258046:web:b654c1ddd89f018685c0ef","windows":"1:1094723258046:web:51a7189862c3b3b885c0ef"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "mito-o-realidad-76251",
+          "appId": "1:1094723258046:android:9062fa9abbd5919a85c0ef",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "mito-o-realidad-76251",
+          "configurations": {
+            "android": "1:1094723258046:android:9062fa9abbd5919a85c0ef",
+            "ios": "1:1094723258046:ios:b4668b5190788b5585c0ef",
+            "macos": "1:1094723258046:ios:b4668b5190788b5585c0ef",
+            "web": "1:1094723258046:web:b654c1ddd89f018685c0ef",
+            "windows": "1:1094723258046:web:51a7189862c3b3b885c0ef"
+          }
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "disallowLegacyRuntimeConfig": true,
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ],
+      "predeploy": [
+        "npm --prefix \"$RESOURCE_DIR\" run build"
+      ]
+    }
+  ]
+}

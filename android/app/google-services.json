@@ -14,49 +14,13 @@
       },
       "oauth_client": [
         {
-          "client_id": "1094723258046-h6rvg3iduvku070a0f7it0l7ofcd63eg.apps.googleusercontent.com",
+          "client_id": "1094723258046-v8tce48j3jhaquooui68kj0rdd3hlrvo.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.carlossanchez.mitoorealidad",
-            "certificate_hash": "031322e8ad07dc4b93159fa0fe7a859c38770100"
+            "certificate_hash": "5938116d29b105fabcba23e7002015f8f8b9dfd1"
           }
         },
-        {
-          "client_id": "1094723258046-8f9951eh2cfv0pvbeldm5srn89q0ipv6.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCycM_2yItHP6mRBN8hNrRCbDh-QcWfztY"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "1094723258046-8f9951eh2cfv0pvbeldm5srn89q0ipv6.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "1094723258046-qhintsrc7br176lfsmpuc9a0a1pgor6o.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.example.mitoORealidad"
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:1094723258046:android:9062fa9abbd5919a85c0ef",
-        "android_client_info": {
-          "package_name": "com.example.mito_o_realidad"
-        }
-      },
-      "oauth_client": [
         {
           "client_id": "1094723258046-8f9951eh2cfv0pvbeldm5srn89q0ipv6.apps.googleusercontent.com",
           "client_type": 3

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/animated_character.dart';
+import '../../core/widgets/app_button.dart';
+import '../../core/widgets/app_snack_bar.dart';
 import '../auth/google_auth_service.dart';
 
 class WelcomePage extends StatefulWidget {
@@ -14,12 +17,12 @@ class _WelcomePageState extends State<WelcomePage> {
   final GoogleAuthService _googleAuthService = const GoogleAuthService();
 
   bool _isLoading = false;
-  String? _error;
 
   Future<void> _signInWithGoogle() async {
+    if (_isLoading) return;
+
     setState(() {
       _isLoading = true;
-      _error = null;
     });
 
     try {
@@ -27,9 +30,14 @@ class _WelcomePageState extends State<WelcomePage> {
     } catch (e) {
       debugPrint('GOOGLE LOGIN ERROR: $e');
 
-      setState(() {
-        _error = '$e';
-      });
+      if (!mounted) return;
+
+      AppSnackBar.show(
+        context,
+        title: 'No se pudo iniciar sesión',
+        message: 'Inténtalo de nuevo en unos segundos.',
+        type: AppSnackBarType.error,
+      );
     } finally {
       if (mounted) {
         setState(() {
@@ -45,93 +53,77 @@ class _WelcomePageState extends State<WelcomePage> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32),
+          padding: const EdgeInsets.symmetric(horizontal: 28),
           child: Column(
             children: [
               const Spacer(),
 
-              const Text(
-                '🧠',
-                style: TextStyle(fontSize: 80),
+              const AnimatedCharacter(
+                asset: 'assets/characters/nova_happy.png',
+                size: 150,
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 28),
 
               const Text(
                 'MITO O REALIDAD',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 36,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 2,
+                  fontSize: 34,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.4,
                 ),
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
 
               const Text(
-                '¿Sabes más que la mayoría?',
+                'Hoy respondes.\nMañana descubres la verdad.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.primary,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 23,
+                  fontWeight: FontWeight.bold,
+                  height: 1.25,
                 ),
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
 
               const Text(
-                'Responde hoy y descubre mañana si tú o la comunidad teníais razón.',
+                'Pon a prueba tu intuición con 3 preguntas diarias, compara tus respuestas con la comunidad y compite con tus amigos.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 16,
-                  height: 1.5,
+                  height: 1.45,
                 ),
               ),
 
               const Spacer(),
 
-              SizedBox(
-                width: double.infinity,
-                height: 58,
-                child: ElevatedButton.icon(
-                  onPressed: _isLoading ? null : _signInWithGoogle,
-                  icon: const Icon(Icons.login),
-                  label: _isLoading
-                      ? const SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                      : const Text(
-                    'CONTINUAR CON GOOGLE',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+              AppButton(
+                text: 'CONTINUAR CON GOOGLE',
+                icon: Icons.login_rounded,
+                isLoading: _isLoading,
+                enabled: !_isLoading,
+                onTap: _signInWithGoogle,
+              ),
+
+              const SizedBox(height: 18),
+
+              const Text(
+                'Al continuar aceptas nuestra política de privacidad.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                  height: 1.35,
                 ),
               ),
 
-              if (_error != null) ...[
-                const SizedBox(height: 16),
-                Text(
-                  _error!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.redAccent,
-                    fontSize: 14,
-                  ),
-                ),
-              ],
-
-              const SizedBox(height: 32),
+              const SizedBox(height: 28),
             ],
           ),
         ),

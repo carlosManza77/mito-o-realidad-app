@@ -52,7 +52,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyCycM_2yItHP6mRBN8hNrRCbDh-QcWfztY',
-    appId: '1:1094723258046:android:9062fa9abbd5919a85c0ef',
+    appId: '1:1094723258046:android:23789e6749e24d4185c0ef',
     messagingSenderId: '1094723258046',
     projectId: 'mito-o-realidad-76251',
     storageBucket: 'mito-o-realidad-76251.firebasestorage.app',

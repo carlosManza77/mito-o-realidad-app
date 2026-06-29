@@ -5,8 +5,6 @@ class GoogleAuthService {
   const GoogleAuthService();
 
   Future<UserCredential?> signInWithGoogle() async {
-    await GoogleSignIn.instance.initialize();
-
     final googleUser = await GoogleSignIn.instance.authenticate();
     final googleAuthentication = googleUser.authentication;
 
@@ -18,7 +16,6 @@ class GoogleAuthService {
   }
 
   Future<void> signOut() async {
-    await GoogleSignIn.instance.initialize();
     await GoogleSignIn.instance.signOut();
     await FirebaseAuth.instance.signOut();
   }

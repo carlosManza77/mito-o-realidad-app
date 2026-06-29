@@ -1,49 +1,98 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class AnimatedGameButton extends StatefulWidget {
   final Widget child;
-  final VoidCallback onTap;
+  final FutureOr<void> Function()? onTap;
+  final bool enabled;
+  final bool hapticFeedback;
+  final Duration animationDuration;
 
   const AnimatedGameButton({
     super.key,
     required this.child,
     required this.onTap,
+    this.enabled = true,
+    this.hapticFeedback = true,
+    this.animationDuration = const Duration(milliseconds: 110),
   });
 
   @override
-  State<AnimatedGameButton> createState() =>
-      _AnimatedGameButtonState();
+  State<AnimatedGameButton> createState() => _AnimatedGameButtonState();
 }
 
-class _AnimatedGameButtonState
-    extends State<AnimatedGameButton> {
-
+class _AnimatedGameButtonState extends State<AnimatedGameButton> {
   double _scale = 1;
+  bool _isPressed = false;
+  bool _isRunning = false;
 
   Future<void> _handleTap() async {
+    if (!widget.enabled || widget.onTap == null || _isRunning) {
+      return;
+    }
+
+    _isRunning = true;
+
+    if (widget.hapticFeedback) {
+      HapticFeedback.lightImpact();
+    }
+
     setState(() {
-      _scale = 0.94;
+      _isPressed = true;
+      _scale = 0.95;
     });
 
-    await Future.delayed(
-      const Duration(milliseconds: 80),
-    );
+    await Future.delayed(const Duration(milliseconds: 80));
+
+    if (!mounted) {
+      return;
+    }
 
     setState(() {
+      _isPressed = false;
       _scale = 1;
     });
 
-    widget.onTap();
+    await Future.delayed(const Duration(milliseconds: 40));
+
+    if (!mounted) {
+      return;
+    }
+
+    try {
+      await widget.onTap?.call();
+    } finally {
+      _isRunning = false;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedScale(
-      duration: const Duration(milliseconds: 100),
-      scale: _scale,
-      child: GestureDetector(
-        onTap: _handleTap,
-        child: widget.child,
+    final disabled = !widget.enabled || widget.onTap == null;
+
+    return AnimatedOpacity(
+      duration: widget.animationDuration,
+      opacity: disabled ? 0.55 : 1,
+      child: AnimatedScale(
+        duration: widget.animationDuration,
+        curve: Curves.easeOutBack,
+        scale: _scale,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: disabled ? null : _handleTap,
+          child: AnimatedContainer(
+            duration: widget.animationDuration,
+            curve: Curves.easeOut,
+            transform: Matrix4.translationValues(
+              0,
+              _isPressed ? 2 : 0,
+              0,
+            ),
+            child: widget.child,
+          ),
+        ),
       ),
     );
   }

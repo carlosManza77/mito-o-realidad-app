@@ -2,9 +2,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/sounds/app_sound_service.dart';
 import '../../core/theme/app_colors.dart';
-import '../home/home_page.dart';
+import '../../core/widgets/app_button.dart';
+import '../../core/widgets/app_card.dart';
+import '../../core/widgets/app_section_title.dart';
+import '../../core/widgets/app_snack_bar.dart';
 import '../../core/widgets/character_message_card.dart';
+import '../home/home_page.dart';
 
 class ChooseUsernamePage extends StatefulWidget {
   const ChooseUsernamePage({super.key});
@@ -18,10 +23,11 @@ class _ChooseUsernamePageState extends State<ChooseUsernamePage> {
 
   String _selectedAvatar = 'owl';
   bool _isLoading = false;
-  String? _errorMessage;
 
-  bool get _canContinue =>
-      _usernameController.text.trim().length >= 3 && !_isLoading;
+  bool get _canContinue {
+    final username = _usernameController.text.trim();
+    return _isValidUsername(username) && !_isLoading;
+  }
 
   static const List<_AvatarOption> _avatars = [
     _AvatarOption(id: 'owl', emoji: '🦉', name: 'Nova'),
@@ -37,6 +43,10 @@ class _ChooseUsernamePageState extends State<ChooseUsernamePage> {
     super.dispose();
   }
 
+  bool _isValidUsername(String username) {
+    return RegExp(r'^[a-zA-Z0-9_]{3,18}$').hasMatch(username);
+  }
+
   String _normalizeUsername(String username) {
     return username.trim().toLowerCase();
   }
@@ -44,11 +54,18 @@ class _ChooseUsernamePageState extends State<ChooseUsernamePage> {
   Future<void> _continue() async {
     final username = _usernameController.text.trim();
 
-    if (username.length < 3) return;
+    if (!_isValidUsername(username)) {
+      AppSnackBar.show(
+        context,
+        title: 'Nombre no válido',
+        message: 'Usa entre 3 y 18 caracteres: letras, números o guion bajo.',
+        type: AppSnackBarType.warning,
+      );
+      return;
+    }
 
     setState(() {
       _isLoading = true;
-      _errorMessage = null;
     });
 
     try {
@@ -120,6 +137,10 @@ class _ChooseUsernamePageState extends State<ChooseUsernamePage> {
 
       if (!mounted) return;
 
+      await AppSoundService.playSuccess();
+
+      if (!mounted) return;
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
@@ -129,15 +150,23 @@ class _ChooseUsernamePageState extends State<ChooseUsernamePage> {
     } on UsernameAlreadyExistsException {
       if (!mounted) return;
 
-      setState(() {
-        _errorMessage = 'Ese nombre ya está ocupado. Prueba con otro.';
-      });
+      AppSnackBar.show(
+        context,
+        title: 'Nombre ocupado',
+        message: 'Ese nombre ya está elegido. Prueba con otro.',
+        type: AppSnackBarType.warning,
+      );
     } catch (e) {
+      debugPrint('CREATE PROFILE ERROR: $e');
+
       if (!mounted) return;
 
-      setState(() {
-        _errorMessage = 'No se pudo guardar el usuario. Inténtalo de nuevo.';
-      });
+      AppSnackBar.show(
+        context,
+        title: 'No se pudo crear tu perfil',
+        message: 'Revisa tu conexión e inténtalo de nuevo.',
+        type: AppSnackBarType.error,
+      );
     } finally {
       if (mounted) {
         setState(() {
@@ -149,18 +178,22 @@ class _ChooseUsernamePageState extends State<ChooseUsernamePage> {
 
   @override
   Widget build(BuildContext context) {
+    final username = _usernameController.text.trim();
+    final hasText = username.isNotEmpty;
+    final isValid = _isValidUsername(username);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            const SizedBox(height: 24),
-            CharacterMessageCard(
+            const SizedBox(height: 18),
+            const CharacterMessageCard(
               character: AppCharacter.nova,
               expression: AppCharacterExpression.thinking,
               message:
-              'Elige tu nombre y avatar. Pronto competirás contra Mythos, tus amigos y miles de jugadores.',
+              'Crea tu identidad. Este será tu nombre en rankings, amigos y desafíos.',
             ),
             const SizedBox(height: 28),
             const Text(
@@ -168,12 +201,12 @@ class _ChooseUsernamePageState extends State<ChooseUsernamePage> {
               style: TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 34,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w900,
               ),
             ),
             const SizedBox(height: 10),
             const Text(
-              'Elige tu nombre y tu avatar. Así aparecerás en rankings, amigos y desafíos.',
+              'Elige un nombre corto y un avatar. Luego empezarás tu primer reto diario.',
               style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 16,
@@ -181,36 +214,78 @@ class _ChooseUsernamePageState extends State<ChooseUsernamePage> {
               ),
             ),
             const SizedBox(height: 28),
-            TextField(
-              controller: _usernameController,
-              onChanged: (_) => setState(() {}),
-              maxLength: 18,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 18,
-              ),
-              decoration: InputDecoration(
-                hintText: 'Ej. Esther',
-                hintStyle: const TextStyle(color: AppColors.textSecondary),
-                filled: true,
-                fillColor: const Color(0xFF161B22),
-                counterStyle: const TextStyle(color: AppColors.textSecondary),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: BorderSide.none,
-                ),
+            AppCard(
+              padding: const EdgeInsets.all(18),
+              type: hasText && !isValid
+                  ? AppCardType.warning
+                  : AppCardType.normal,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Nombre de jugador',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _usernameController,
+                    onChanged: (_) => setState(() {}),
+                    maxLength: 18,
+                    textInputAction: TextInputAction.done,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Ej. Carlos77',
+                      hintStyle:
+                      const TextStyle(color: AppColors.textSecondary),
+                      counterStyle:
+                      const TextStyle(color: AppColors.textSecondary),
+                      filled: true,
+                      fillColor: const Color(0xFF0D1117),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(18),
+                        borderSide: BorderSide.none,
+                      ),
+                      suffixIcon: hasText
+                          ? Icon(
+                        isValid
+                            ? Icons.check_circle_rounded
+                            : Icons.error_rounded,
+                        color: isValid
+                            ? AppColors.primary
+                            : Colors.orangeAccent,
+                      )
+                          : null,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    hasText && !isValid
+                        ? 'Usa letras, números o guion bajo. Mínimo 3 caracteres.'
+                        : 'Así aparecerás en rankings, amigos y desafíos.',
+                    style: TextStyle(
+                      color: hasText && !isValid
+                          ? Colors.orangeAccent
+                          : AppColors.textSecondary,
+                      fontSize: 13,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 12),
-            const Text(
-              'Elige avatar',
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
+            const SizedBox(height: 26),
+            const AppSectionTitle(
+              title: 'Elige avatar',
+              subtitle: 'Podrás cambiarlo más adelante.',
             ),
-            const SizedBox(height: 12),
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -228,7 +303,9 @@ class _ChooseUsernamePageState extends State<ChooseUsernamePage> {
                 return _AvatarCard(
                   avatar: avatar,
                   selected: selected,
-                  onTap: () {
+                  onTap: () async {
+                    await AppSoundService.playTap();
+
                     setState(() {
                       _selectedAvatar = avatar.id;
                     });
@@ -236,50 +313,12 @@ class _ChooseUsernamePageState extends State<ChooseUsernamePage> {
                 );
               },
             ),
-            if (_errorMessage != null) ...[
-              const SizedBox(height: 16),
-              Text(
-                _errorMessage!,
-                style: const TextStyle(
-                  color: Colors.redAccent,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-            const SizedBox(height: 28),
-            SizedBox(
-              width: double.infinity,
-              height: 58,
-              child: ElevatedButton(
-                onPressed: _canContinue ? _continue : null,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: const Color(0xFF30363D),
-                  disabledForegroundColor: AppColors.textSecondary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                ),
-                child: _isLoading
-                    ? const SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
-                )
-                    : const Text(
-                  'ENTRAR AL RETO',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
+            const SizedBox(height: 30),
+            AppButton(
+              text: 'ENTRAR AL RETO',
+              onTap: _continue,
+              enabled: _canContinue,
+              isLoading: _isLoading,
             ),
             const SizedBox(height: 24),
           ],
@@ -314,52 +353,57 @@ class _AvatarCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOutBack,
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.primary : const Color(0xFF161B22),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: selected ? Colors.white : const Color(0xFF30363D),
-            width: selected ? 2 : 1,
+    return AnimatedScale(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutBack,
+      scale: selected ? 1.03 : 1,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutBack,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primary : const Color(0xFF161B22),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: selected ? Colors.white : const Color(0xFF30363D),
+              width: selected ? 2 : 1,
+            ),
+            boxShadow: selected
+                ? [
+              BoxShadow(
+                color: AppColors.primary.withAlpha(90),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+              ),
+            ]
+                : null,
           ),
-          boxShadow: selected
-              ? [
-            BoxShadow(
-              color: AppColors.primary.withAlpha(90),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ]
-              : null,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedScale(
-              duration: const Duration(milliseconds: 180),
-              scale: selected ? 1.18 : 1,
-              child: Text(
-                avatar.emoji,
-                style: const TextStyle(fontSize: 42),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedScale(
+                duration: const Duration(milliseconds: 180),
+                scale: selected ? 1.18 : 1,
+                child: Text(
+                  avatar.emoji,
+                  style: const TextStyle(fontSize: 42),
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              avatar.name,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: selected ? Colors.white : AppColors.textPrimary,
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
+              const SizedBox(height: 10),
+              Text(
+                avatar.name,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: selected ? Colors.white : AppColors.textPrimary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

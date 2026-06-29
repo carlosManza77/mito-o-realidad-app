@@ -2,33 +2,32 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../core/game_day/game_day_service.dart';
+import '../../core/progression/user_progression_service.dart';
 import 'models/challenge_model.dart';
 import 'models/challenge_question_model.dart';
+import '../notifications/app_notification_service.dart';
 
 class ChallengeService {
   const ChallengeService();
+
+  static const AppNotificationService _notificationService =
+  AppNotificationService();
 
   static const int challengePoints = 15;
 
   Future<bool> canSendChallengeToday() async {
     final user = FirebaseAuth.instance.currentUser;
 
-    if (user == null) {
-      return false;
-    }
+    if (user == null) return false;
 
     final gameDay = const GameDayService().getCurrentGameDay();
 
-    final userDocument = await FirebaseFirestore.instance
-        .collection('users')
-        .doc(user.uid)
-        .get();
+    final userDocument =
+    await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
 
     final data = userDocument.data();
 
-    if (data == null) {
-      return false;
-    }
+    if (data == null) return false;
 
     return data['lastChallengeSentGameDay'] != gameDay;
   }
@@ -47,82 +46,189 @@ class ChallengeService {
       throw Exception('No hay usuario autenticado.');
     }
 
+    if (toUserId == user.uid) {
+      throw Exception('No puedes desafiarte a ti mismo.');
+    }
+
+    final firestore = FirebaseFirestore.instance;
     final gameDay = const GameDayService().getCurrentGameDay();
 
-    final challengeReference = FirebaseFirestore.instance
-        .collection('friend_challenges')
-        .doc();
+    final senderRef = firestore.collection('users').doc(user.uid);
+    final challengeRef = firestore.collection('friend_challenges').doc();
 
-    final expiresAt = DateTime.now().add(
-      const Duration(days: 2),
+    final senderDoc = await senderRef.get();
+    final senderData = senderDoc.data();
+
+    if (senderData == null) {
+      throw Exception('Usuario no encontrado.');
+    }
+
+    if (senderData['lastChallengeSentGameDay'] == gameDay) {
+      throw Exception('Ya has enviado un desafío hoy.');
+    }
+
+    final expiresAt = DateTime.now().add(const Duration(days: 2));
+    final batch = firestore.batch();
+
+    batch.set(challengeRef, {
+      'gameDay': gameDay,
+      'fromUserId': user.uid,
+      'fromUsername': fromUsername,
+      'fromAvatar': fromAvatar,
+      'toUserId': toUserId,
+      'toUsername': toUsername,
+      'toAvatar': toAvatar,
+      'questionId': question.id,
+      'question': question.question,
+      'correctAnswer': question.correctAnswer,
+      'explanation': question.explanation,
+      'category': question.category,
+      'difficulty': question.difficulty,
+      'receiverAnswer': null,
+      'status': ChallengeStatus.pending,
+      'points': challengePoints,
+      'winnerUserId': null,
+      'createdAt': FieldValue.serverTimestamp(),
+      'answeredAt': null,
+      'expiresAt': Timestamp.fromDate(expiresAt),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+
+    batch.update(senderRef, {
+      'lastChallengeSentGameDay': gameDay,
+      'challengesSent': FieldValue.increment(1),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+
+    await batch.commit();
+
+    await _notificationService.createNotification(
+      userId: toUserId,
+      type: 'challenge_received',
+      title: 'Nuevo desafío',
+      message: '$fromUsername te ha retado. ¿Te atreves a responder?',
+      route: 'friends',
+      relatedId: challengeRef.id,
+      notificationId: 'challenge_received_${challengeRef.id}',
+    );
+  }
+
+  Future<ChallengeAnswerResult> answerChallenge({
+    required ChallengeModel challenge,
+    required bool receiverAnswer,
+  }) async {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      throw Exception('No hay usuario autenticado.');
+    }
+
+    if (user.uid != challenge.toUserId) {
+      throw Exception('Este desafío no pertenece al usuario actual.');
+    }
+
+    final firestore = FirebaseFirestore.instance;
+    final challengeRef =
+    firestore.collection('friend_challenges').doc(challenge.id);
+
+    final freshChallengeDoc = await challengeRef.get();
+    final freshChallengeData = freshChallengeDoc.data();
+
+    if (freshChallengeData == null) {
+      throw Exception('El desafío ya no existe.');
+    }
+
+    if (freshChallengeData['status'] != ChallengeStatus.pending) {
+      throw Exception('El desafío ya ha sido respondido.');
+    }
+
+    final expiresAt = freshChallengeData['expiresAt'];
+
+    if (expiresAt is Timestamp && expiresAt.toDate().isBefore(DateTime.now())) {
+      await challengeRef.update({
+        'status': ChallengeStatus.expired,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      throw Exception('El desafío ha caducado.');
+    }
+
+    final wasCorrect = receiverAnswer == challenge.correctAnswer;
+    final winnerUserId = wasCorrect ? challenge.toUserId : challenge.fromUserId;
+    final loserUserId = wasCorrect ? challenge.fromUserId : challenge.toUserId;
+
+    final winnerRef = firestore.collection('users').doc(winnerUserId);
+    final loserRef = firestore.collection('users').doc(loserUserId);
+    final receiverRef = firestore.collection('users').doc(challenge.toUserId);
+
+    final winnerDoc = await winnerRef.get();
+    final loserDoc = await loserRef.get();
+
+    final winnerData = winnerDoc.data();
+    final loserData = loserDoc.data();
+
+    if (winnerData == null || loserData == null) {
+      throw Exception('No se pudieron actualizar los usuarios.');
+    }
+
+    final currentWinnerPoints = _readInt(winnerData['points']);
+    final newWinnerPoints = currentWinnerPoints + challenge.points;
+
+    final batch = firestore.batch();
+
+    batch.update(challengeRef, {
+      'receiverAnswer': receiverAnswer,
+      'status': ChallengeStatus.answered,
+      'answeredAt': FieldValue.serverTimestamp(),
+      'winnerUserId': winnerUserId,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+
+    batch.update(winnerRef, {
+      'points': newWinnerPoints,
+      'weeklyPoints': FieldValue.increment(challenge.points),
+      'monthlyPoints': FieldValue.increment(challenge.points),
+      'challengesWon': FieldValue.increment(1),
+      'league': UserProgressionService.calculateLeague(newWinnerPoints),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+
+    batch.update(loserRef, {
+      'challengesLost': FieldValue.increment(1),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+
+    batch.update(receiverRef, {
+      'challengesReceived': FieldValue.increment(1),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+
+    await batch.commit();
+
+    await _notificationService.createNotification(
+      userId: challenge.fromUserId,
+      type: 'challenge_result',
+      title: 'Tu desafío fue respondido',
+      message: wasCorrect
+          ? '${challenge.toUsername} acertó tu desafío.'
+          : '${challenge.toUsername} falló. Has ganado ${challenge.points} puntos.',
+      route: 'friends',
+      relatedId: challenge.id,
+      notificationId: 'challenge_result_${challenge.id}',
     );
 
-    await FirebaseFirestore.instance.runTransaction(
-          (transaction) async {
-        final userReference = FirebaseFirestore.instance
-            .collection('users')
-            .doc(user.uid);
-
-        final userDocument =
-        await transaction.get(userReference);
-
-        final userData = userDocument.data();
-
-        if (userData == null) {
-          throw Exception('Usuario no encontrado.');
-        }
-
-        final lastChallengeSentGameDay =
-        userData['lastChallengeSentGameDay'];
-
-        if (lastChallengeSentGameDay == gameDay) {
-          throw Exception(
-            'Ya has enviado un desafío hoy.',
-          );
-        }
-
-        transaction.set(
-          challengeReference,
-          {
-            'gameDay': gameDay,
-            'fromUserId': user.uid,
-            'fromUsername': fromUsername,
-            'fromAvatar': fromAvatar,
-            'toUserId': toUserId,
-            'toUsername': toUsername,
-            'toAvatar': toAvatar,
-            'questionId': question.id,
-            'question': question.question,
-            'correctAnswer': question.correctAnswer,
-            'explanation': question.explanation,
-            'category': question.category,
-            'difficulty': question.difficulty,
-            'receiverAnswer': null,
-            'status': ChallengeStatus.pending,
-            'points': challengePoints,
-            'createdAt': FieldValue.serverTimestamp(),
-            'answeredAt': null,
-            'expiresAt': Timestamp.fromDate(expiresAt),
-          },
-        );
-
-        transaction.update(
-          userReference,
-          {
-            'lastChallengeSentGameDay': gameDay,
-            'updatedAt': FieldValue.serverTimestamp(),
-          },
-        );
-      },
+    return ChallengeAnswerResult(
+      wasCorrect: wasCorrect,
+      winnerUserId: winnerUserId,
+      loserUserId: loserUserId,
+      points: challenge.points,
     );
   }
 
   Future<List<ChallengeModel>> getPendingChallenges() async {
     final user = FirebaseAuth.instance.currentUser;
 
-    if (user == null) {
-      return [];
-    }
+    if (user == null) return [];
 
     final snapshot = await FirebaseFirestore.instance
         .collection('friend_challenges')
@@ -134,4 +240,24 @@ class ChallengeService {
         .map((document) => ChallengeModel.fromFirestore(document))
         .toList();
   }
+
+  int _readInt(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return 0;
+  }
+}
+
+class ChallengeAnswerResult {
+  final bool wasCorrect;
+  final String winnerUserId;
+  final String loserUserId;
+  final int points;
+
+  const ChallengeAnswerResult({
+    required this.wasCorrect,
+    required this.winnerUserId,
+    required this.loserUserId,
+    required this.points,
+  });
 }

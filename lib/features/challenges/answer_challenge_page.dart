@@ -1,13 +1,12 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/sounds/app_sound_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_screen.dart';
-import 'models/challenge_model.dart';
-
 import '../achievements/achievement_service.dart';
 import '../achievements/widgets/achievement_unlocked_dialog.dart';
-import '../../core/sounds/app_sound_service.dart';
+import 'challenge_service.dart';
+import 'models/challenge_model.dart';
 
 class AnswerChallengePage extends StatefulWidget {
   final ChallengeModel challenge;
@@ -22,96 +21,56 @@ class AnswerChallengePage extends StatefulWidget {
 }
 
 class _AnswerChallengePageState extends State<AnswerChallengePage> {
-  final AchievementService _achievementService =
-  const AchievementService();
+  static const ChallengeService _challengeService = ChallengeService();
+  static const AchievementService _achievementService = AchievementService();
+
   bool _isSaving = false;
   bool? _selectedAnswer;
 
   Future<void> _answerChallenge() async {
-    if (_selectedAnswer == null || _isSaving) return;
+    final selectedAnswer = _selectedAnswer;
+
+    if (selectedAnswer == null || _isSaving) {
+      return;
+    }
 
     setState(() {
       _isSaving = true;
     });
 
     try {
-      final wasCorrect = _selectedAnswer == widget.challenge.correctAnswer;
+      final result = await _challengeService.answerChallenge(
+        challenge: widget.challenge,
+        receiverAnswer: selectedAnswer,
+      );
 
-      if (wasCorrect) {
+      if (result.wasCorrect) {
         await AppSoundService.playSuccess();
       } else {
         await AppSoundService.playError();
       }
 
-      final challengeRef = FirebaseFirestore.instance
-          .collection('friend_challenges')
-          .doc(widget.challenge.id);
+      if (!mounted) {
+        return;
+      }
 
-      final receiverRef = FirebaseFirestore.instance
-          .collection('users')
-          .doc(widget.challenge.toUserId);
-
-      final senderRef = FirebaseFirestore.instance
-          .collection('users')
-          .doc(widget.challenge.fromUserId);
-
-      await FirebaseFirestore.instance.runTransaction((transaction) async {
-        final freshChallenge = await transaction.get(challengeRef);
-        final freshData = freshChallenge.data();
-
-        if (freshData == null) {
-          throw Exception('El desafío ya no existe.');
-        }
-
-        if (freshData['status'] != ChallengeStatus.pending) {
-          throw Exception('El desafío ya ha sido respondido.');
-        }
-
-        transaction.update(challengeRef, {
-          'receiverAnswer': _selectedAnswer,
-          'status': ChallengeStatus.answered,
-          'answeredAt': FieldValue.serverTimestamp(),
-          'winnerUserId': wasCorrect
-              ? widget.challenge.toUserId
-              : widget.challenge.fromUserId,
-        });
-
-        if (wasCorrect) {
-          transaction.update(receiverRef, {
-            'points': FieldValue.increment(widget.challenge.points),
-            'challengesReceived': FieldValue.increment(1),
-            'challengesWon': FieldValue.increment(1),
-            'updatedAt': FieldValue.serverTimestamp(),
-          });
-        } else {
-          transaction.update(senderRef, {
-            'points': FieldValue.increment(widget.challenge.points),
-            'challengesWon': FieldValue.increment(1),
-            'updatedAt': FieldValue.serverTimestamp(),
-          });
-
-          transaction.update(receiverRef, {
-            'challengesReceived': FieldValue.increment(1),
-            'challengesLost': FieldValue.increment(1),
-            'updatedAt': FieldValue.serverTimestamp(),
-          });
-        }
-      });
-
-      if (!mounted) return;
-
-      await _showChallengeResultDialog(wasCorrect);
+      await _showChallengeResultDialog(result.wasCorrect);
 
       final unlockedAchievements =
       await _achievementService.checkAndUnlockAchievements(
-        userId: widget.challenge.toUserId,
+        userId: result.winnerUserId,
       );
 
-      if (mounted && unlockedAchievements.isNotEmpty) {
+      if (!mounted) {
+        return;
+      }
 
+      if (unlockedAchievements.isNotEmpty) {
         await AppSoundService.playAchievement();
 
-        if (!mounted) return;
+        if (!mounted) {
+          return;
+        }
 
         await showDialog(
           context: context,
@@ -121,11 +80,15 @@ class _AnswerChallengePageState extends State<AnswerChallengePage> {
         );
       }
 
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
 
       Navigator.pop(context, true);
-    } catch (e) {
-      if (!mounted) return;
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -309,9 +272,8 @@ class _AnswerChallengePageState extends State<AnswerChallengePage> {
           SizedBox(
             height: 58,
             child: ElevatedButton(
-              onPressed: _selectedAnswer == null || _isSaving
-                  ? null
-                  : _answerChallenge,
+              onPressed:
+              _selectedAnswer == null || _isSaving ? null : _answerChallenge,
               child: _isSaving
                   ? const SizedBox(
                 width: 22,

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../sounds/app_sound_service.dart';
 import '../theme/app_colors.dart';
 import 'animated_character.dart';
+import 'animated_game_button.dart';
 
 enum AppCharacter {
   mythos,
@@ -114,6 +116,8 @@ class CharacterMessageCard extends StatelessWidget {
               children: [
                 Text(
                   title ?? _name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: _accentColor,
                     fontSize: 15,
@@ -140,9 +144,11 @@ class CharacterMessageCard extends StatelessWidget {
       return content;
     }
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(26),
-      onTap: onTap,
+    return AnimatedGameButton(
+      onTap: () async {
+        await AppSoundService.playTap();
+        onTap?.call();
+      },
       child: content,
     );
   }

@@ -1,19 +1,16 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/avatars/app_avatar.dart';
 import '../../core/theme/app_colors.dart';
-import 'models/friend_request_model.dart';
 import '../../core/widgets/app_screen.dart';
-
-import '../challenges/send_challenge_page.dart';
-import '../challenges/answer_challenge_page.dart';
-import '../challenges/challenge_service.dart';
-import '../challenges/models/challenge_model.dart';
-
 import '../achievements/achievement_service.dart';
 import '../achievements/widgets/achievement_unlocked_dialog.dart';
-import '../../core/avatars/app_avatar.dart';
+import '../challenges/answer_challenge_page.dart';
+import '../challenges/models/challenge_model.dart';
+import '../challenges/send_challenge_page.dart';
+import 'friend_service.dart';
+import 'models/friend_request_model.dart';
+import '../player_profile/player_public_profile_page.dart';
 
 class FriendsPage extends StatefulWidget {
   const FriendsPage({super.key});
@@ -23,12 +20,21 @@ class FriendsPage extends StatefulWidget {
 }
 
 class _FriendsPageState extends State<FriendsPage> {
+  static const FriendService _friendService = FriendService();
+  static const AchievementService _achievementService = AchievementService();
+
   final TextEditingController _usernameController = TextEditingController();
-  final ChallengeService _challengeService = const ChallengeService();
-  final AchievementService _achievementService = const AchievementService();
+
+  late Future<FriendsData> _friendsFuture;
 
   bool _isLoadingAction = false;
   String? _message;
+
+  @override
+  void initState() {
+    super.initState();
+    _friendsFuture = _friendService.loadFriendsData();
+  }
 
   @override
   void dispose() {
@@ -36,25 +42,18 @@ class _FriendsPageState extends State<FriendsPage> {
     super.dispose();
   }
 
-  String _normalizeUsername(String username) {
-    return username.trim().toLowerCase();
+  void _refresh() {
+    setState(() {
+      _friendsFuture = _friendService.loadFriendsData();
+    });
   }
 
   String _avatarEmoji(String avatar) {
     return AppAvatar.fromId(avatar).emoji;
   }
 
-  String _requestId({
-    required String fromUserId,
-    required String toUserId,
-  }) {
-    return '${fromUserId}_$toUserId';
-  }
-
   Future<void> _sendFriendRequest() async {
-    final username = _usernameController.text.trim();
-
-    if (username.length < 3 || _isLoadingAction) {
+    if (_isLoadingAction) {
       return;
     }
 
@@ -64,112 +63,34 @@ class _FriendsPageState extends State<FriendsPage> {
     });
 
     try {
-      final currentUser = FirebaseAuth.instance.currentUser;
+      final message = await _friendService.sendFriendRequest(
+        username: _usernameController.text,
+      );
 
-      if (currentUser == null) {
-        throw Exception('No hay usuario autenticado.');
-      }
-
-      final firestore = FirebaseFirestore.instance;
-      final normalizedUsername = _normalizeUsername(username);
-
-      final usernameDoc = await firestore
-          .collection('usernames')
-          .doc(normalizedUsername)
-          .get();
-
-      if (!usernameDoc.exists) {
-        setState(() {
-          _message = 'No existe ningún usuario con ese nombre.';
-        });
+      if (!mounted) {
         return;
       }
-
-      final toUserId = usernameDoc.data()?['uid'];
-
-      if (toUserId == null || toUserId is! String) {
-        throw Exception('Usuario inválido.');
-      }
-
-      if (toUserId == currentUser.uid) {
-        setState(() {
-          _message = 'No puedes enviarte una solicitud a ti mismo.';
-        });
-        return;
-      }
-
-      final currentUserRef =
-      firestore.collection('users').doc(currentUser.uid);
-      final toUserRef = firestore.collection('users').doc(toUserId);
-
-      final currentUserFriendRef =
-      currentUserRef.collection('friends').doc(toUserId);
-
-      final existingFriend = await currentUserFriendRef.get();
-
-      if (existingFriend.exists) {
-        setState(() {
-          _message = 'Ese usuario ya está en tu lista de amigos.';
-        });
-        return;
-      }
-
-      final currentUserDoc = await currentUserRef.get();
-      final toUserDoc = await toUserRef.get();
-
-      final currentUserData = currentUserDoc.data();
-      final toUserData = toUserDoc.data();
-
-      if (currentUserData == null || toUserData == null) {
-        throw Exception('No se pudo cargar el perfil.');
-      }
-
-      final directRequestRef = firestore
-          .collection('friend_requests')
-          .doc(_requestId(fromUserId: currentUser.uid, toUserId: toUserId));
-
-      final reverseRequestRef = firestore
-          .collection('friend_requests')
-          .doc(_requestId(fromUserId: toUserId, toUserId: currentUser.uid));
-
-      final directRequestDoc = await directRequestRef.get();
-      final reverseRequestDoc = await reverseRequestRef.get();
-
-      if (directRequestDoc.exists &&
-          directRequestDoc.data()?['status'] == FriendRequestStatus.pending) {
-        setState(() {
-          _message = 'Ya has enviado una solicitud a ese usuario.';
-        });
-        return;
-      }
-
-      if (reverseRequestDoc.exists &&
-          reverseRequestDoc.data()?['status'] == FriendRequestStatus.pending) {
-        setState(() {
-          _message =
-          'Ese usuario ya te ha enviado una solicitud. Puedes aceptarla abajo.';
-        });
-        return;
-      }
-
-      await directRequestRef.set({
-        'fromUserId': currentUser.uid,
-        'fromUsername': currentUserData['username'] ?? 'Usuario',
-        'fromAvatar': currentUserData['avatar'] ?? 'owl',
-        'toUserId': toUserId,
-        'toUsername': toUserData['username'] ?? username,
-        'toAvatar': toUserData['avatar'] ?? 'owl',
-        'status': FriendRequestStatus.pending,
-        'createdAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
 
       _usernameController.clear();
 
       setState(() {
-        _message = 'Solicitud enviada a ${toUserData['username'] ?? username}.';
+        _message = message;
       });
-    } catch (e) {
+
+      _refresh();
+    } on FriendActionException catch (e) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _message = e.message;
+      });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+
       setState(() {
         _message = 'No se pudo enviar la solicitud. Inténtalo de nuevo.';
       });
@@ -183,7 +104,9 @@ class _FriendsPageState extends State<FriendsPage> {
   }
 
   Future<void> _acceptRequest(FriendRequestModel request) async {
-    if (_isLoadingAction) return;
+    if (_isLoadingAction) {
+      return;
+    }
 
     setState(() {
       _isLoadingAction = true;
@@ -191,68 +114,20 @@ class _FriendsPageState extends State<FriendsPage> {
     });
 
     try {
-      final currentUser = FirebaseAuth.instance.currentUser;
-
-      if (currentUser == null) {
-        throw Exception('No hay usuario autenticado.');
-      }
-
-      final firestore = FirebaseFirestore.instance;
-
-      final currentUserFriendRef = firestore
-          .collection('users')
-          .doc(request.toUserId)
-          .collection('friends')
-          .doc(request.fromUserId);
-
-      final requesterFriendRef = firestore
-          .collection('users')
-          .doc(request.fromUserId)
-          .collection('friends')
-          .doc(request.toUserId);
-
-      final requestRef =
-      firestore.collection('friend_requests').doc(request.id);
-
-      final batch = firestore.batch();
-
-      batch.set(currentUserFriendRef, {
-        'friendId': request.fromUserId,
-        'username': request.fromUsername,
-        'avatar': request.fromAvatar,
-        'addedAt': FieldValue.serverTimestamp(),
-      });
-
-      batch.set(requesterFriendRef, {
-        'friendId': request.toUserId,
-        'username': request.toUsername,
-        'avatar': request.toAvatar,
-        'addedAt': FieldValue.serverTimestamp(),
-      });
-
-      batch.update(requestRef, {
-        'status': FriendRequestStatus.accepted,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-
-      batch.update(firestore.collection('users').doc(request.toUserId), {
-        'friendsCount': FieldValue.increment(1),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-
-      batch.update(firestore.collection('users').doc(request.fromUserId), {
-        'friendsCount': FieldValue.increment(1),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-
-      await batch.commit();
+      final message = await _friendService.acceptRequest(
+        request: request,
+      );
 
       final unlockedAchievements =
       await _achievementService.checkAndUnlockAchievements(
-        userId: currentUser.uid,
+        userId: request.toUserId,
       );
 
-      if (mounted && unlockedAchievements.isNotEmpty) {
+      if (!mounted) {
+        return;
+      }
+
+      if (unlockedAchievements.isNotEmpty) {
         await showDialog(
           context: context,
           builder: (_) => AchievementUnlockedDialog(
@@ -261,10 +136,20 @@ class _FriendsPageState extends State<FriendsPage> {
         );
       }
 
+      if (!mounted) {
+        return;
+      }
+
       setState(() {
-        _message = '${request.fromUsername} añadido a tus amigos.';
+        _message = message;
       });
-    } catch (e) {
+
+      _refresh();
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+
       setState(() {
         _message = 'No se pudo aceptar la solicitud.';
       });
@@ -278,7 +163,9 @@ class _FriendsPageState extends State<FriendsPage> {
   }
 
   Future<void> _rejectRequest(FriendRequestModel request) async {
-    if (_isLoadingAction) return;
+    if (_isLoadingAction) {
+      return;
+    }
 
     setState(() {
       _isLoadingAction = true;
@@ -286,18 +173,24 @@ class _FriendsPageState extends State<FriendsPage> {
     });
 
     try {
-      await FirebaseFirestore.instance
-          .collection('friend_requests')
-          .doc(request.id)
-          .update({
-        'status': FriendRequestStatus.rejected,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+      final message = await _friendService.rejectRequest(
+        request: request,
+      );
+
+      if (!mounted) {
+        return;
+      }
 
       setState(() {
-        _message = 'Solicitud rechazada.';
+        _message = message;
       });
-    } catch (e) {
+
+      _refresh();
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+
       setState(() {
         _message = 'No se pudo rechazar la solicitud.';
       });
@@ -310,67 +203,36 @@ class _FriendsPageState extends State<FriendsPage> {
     }
   }
 
-  Future<_FriendsData> _loadFriendsData() async {
-    final currentUser = FirebaseAuth.instance.currentUser;
-
-    if (currentUser == null) {
-      throw Exception('No hay usuario autenticado.');
-    }
-
-    final firestore = FirebaseFirestore.instance;
-
-    final requestsSnapshot = await firestore
-        .collection('friend_requests')
-        .where('toUserId', isEqualTo: currentUser.uid)
-        .where('status', isEqualTo: FriendRequestStatus.pending)
-        .get();
-
-    final requests = requestsSnapshot.docs
-        .map((doc) => FriendRequestModel.fromFirestore(doc))
-        .toList();
-
-    final friendsSnapshot = await firestore
-        .collection('users')
-        .doc(currentUser.uid)
-        .collection('friends')
-        .get();
-
-    final friends = <FriendViewModel>[];
-
-    for (final friendDoc in friendsSnapshot.docs) {
-      final friendId = friendDoc.data()['friendId'];
-
-      if (friendId == null || friendId is! String) {
-        continue;
-      }
-
-      final userDoc = await firestore.collection('users').doc(friendId).get();
-      final data = userDoc.data();
-
-      if (data == null) {
-        continue;
-      }
-
-      friends.add(
-        FriendViewModel(
-          id: friendId,
-          username: data['username'] ?? 'Usuario',
-          avatar: data['avatar'] ?? 'owl',
-          points: data['points'] ?? 0,
-          streak: data['streak'] ?? 0,
-          league: data['league'] ?? 'Bronce',
+  Future<void> _openChallenge(ChallengeModel challenge) async {
+    final answered = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AnswerChallengePage(
+          challenge: challenge,
         ),
-      );
+      ),
+    );
+
+    if (answered == true && mounted) {
+      _refresh();
     }
+  }
 
-    friends.sort((a, b) => b.points.compareTo(a.points));
-
-    final pendingChallenges = await _challengeService.getPendingChallenges();
-
-    return _FriendsData(
-      requests: requests,
-      friends: friends,
-      pendingChallenges: pendingChallenges,
+  void _openSendChallenge({
+    required FriendViewModel friend,
+    required FriendsData data,
+  }) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SendChallengePage(
+          friendId: friend.id,
+          friendUsername: friend.username,
+          friendAvatar: friend.avatar,
+          currentUsername: data.currentUsername,
+          currentAvatar: data.currentAvatar,
+        ),
+      ),
     );
   }
 
@@ -379,183 +241,298 @@ class _FriendsPageState extends State<FriendsPage> {
     return AppScreen(
       title: 'Amigos',
       child: RefreshIndicator(
-        onRefresh: () async {
-          setState(() {});
-        },
-          child: FutureBuilder<_FriendsData>(
-            future: _loadFriendsData(),
-            builder: (context, snapshot) {
-              final data = snapshot.data;
+        onRefresh: () async => _refresh(),
+        child: FutureBuilder<FriendsData>(
+          future: _friendsFuture,
+          builder: (context, snapshot) {
+            final data = snapshot.data;
 
-              return ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  const Text(
-                    'Amigos',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 30,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Envía solicitudes, acepta amigos y compite con ellos.',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 15,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  _AddFriendCard(
-                    controller: _usernameController,
-                    isLoading: _isLoadingAction,
-                    onAdd: _sendFriendRequest,
-                  ),
-                  if (_message != null) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      _message!,
-                      style: const TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 24),
-                  const Text(
-                    'Solicitudes recibidas',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+            return ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                const _FriendsHeader(),
+                const SizedBox(height: 24),
+                _AddFriendCard(
+                  controller: _usernameController,
+                  isLoading: _isLoadingAction,
+                  onAdd: _sendFriendRequest,
+                ),
+                if (_message != null) ...[
                   const SizedBox(height: 12),
-                  if (snapshot.connectionState == ConnectionState.waiting)
-                    const _LoadingCard()
-                  else if (snapshot.hasError)
-                    const _FriendsMessage(
-                      icon: '⚠️',
-                      message: 'No se pudieron cargar tus amigos.',
-                    )
-                  else if (data == null || data.requests.isEmpty)
-                      const _FriendsMessage(
-                        icon: '📭',
-                        message: 'No tienes solicitudes pendientes.',
-                      )
-                    else
-                      ...data.requests.map(
-                            (request) => Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: _FriendRequestCard(
-                            request: request,
-                            avatarEmoji: _avatarEmoji(request.fromAvatar),
-                            onAccept: () => _acceptRequest(request),
-                            onReject: () => _rejectRequest(request),
-                          ),
-                        ),
-                      ),
-                  const SizedBox(height: 24),
-                  const Text(
-                    'Desafíos pendientes',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 22,
+                  Text(
+                    _message!,
+                    style: const TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  if (snapshot.connectionState == ConnectionState.waiting)
-                    const _LoadingCard()
-                  else if (snapshot.hasError)
-                    const _FriendsMessage(
-                      icon: '⚠️',
-                      message: 'No se pudieron cargar tus desafíos.',
-                    )
-                  else if (data == null || data.pendingChallenges.isEmpty)
-                      const _FriendsMessage(
-                        icon: '⚔️',
-                        message: 'No tienes desafíos pendientes.',
-                      )
-                    else
-                      ...data.pendingChallenges.map(
-                            (challenge) => Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: _ChallengeCard(
-                            challenge: challenge,
-                            avatarEmoji: _avatarEmoji(challenge.fromAvatar),
-                            onTap: () async {
-                              final answered = await Navigator.push<bool>(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => AnswerChallengePage(
-                                    challenge: challenge,
-                                  ),
-                                ),
-                              );
-
-                              if (answered == true && mounted) {
-                                setState(() {});
-                              }
-                            },
-                          ),
-                        ),
-                      ),
-                  const SizedBox(height: 24),
-                  const Text(
-                    'Ranking de amigos',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (snapshot.connectionState == ConnectionState.waiting)
-                    const _LoadingCard()
-                  else if (snapshot.hasError)
-                    const _FriendsMessage(
-                      icon: '⚠️',
-                      message: 'No se pudo cargar el ranking de amigos.',
-                    )
-                  else if (data == null || data.friends.isEmpty)
-                      const _FriendsMessage(
-                        icon: '👥',
-                        message:
-                        'Todavía no tienes amigos. Envía una solicitud para empezar.',
-                      )
-                    else
-                      ...data.friends.asMap().entries.map(
-                            (entry) => Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: _FriendCard(
-                            position: entry.key + 1,
-                            friend: entry.value,
-                            avatarEmoji: _avatarEmoji(entry.value.avatar),
-                          ),
-                        ),
-                      ),
                 ],
-              );
-            },
+                const SizedBox(height: 24),
+                _SectionTitle(title: 'Solicitudes recibidas'),
+                const SizedBox(height: 12),
+                _RequestsSection(
+                  isLoading: snapshot.connectionState == ConnectionState.waiting,
+                  hasError: snapshot.hasError,
+                  requests: data?.requests ?? const [],
+                  avatarEmoji: _avatarEmoji,
+                  onAccept: _acceptRequest,
+                  onReject: _rejectRequest,
+                ),
+                const SizedBox(height: 24),
+                _SectionTitle(title: 'Desafíos pendientes'),
+                const SizedBox(height: 12),
+                _ChallengesSection(
+                  isLoading: snapshot.connectionState == ConnectionState.waiting,
+                  hasError: snapshot.hasError,
+                  challenges: data?.pendingChallenges ?? const [],
+                  avatarEmoji: _avatarEmoji,
+                  onTap: _openChallenge,
+                ),
+                const SizedBox(height: 24),
+                _SectionTitle(title: 'Ranking de amigos'),
+                const SizedBox(height: 12),
+                _FriendsRankingSection(
+                  isLoading: snapshot.connectionState == ConnectionState.waiting,
+                  hasError: snapshot.hasError,
+                  data: data,
+                  avatarEmoji: _avatarEmoji,
+                  onChallengeTap: _openSendChallenge,
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
 }
 
-class _FriendsData {
-  final List<FriendRequestModel> requests;
-  final List<FriendViewModel> friends;
-  final List<ChallengeModel> pendingChallenges;
+class _FriendsHeader extends StatelessWidget {
+  const _FriendsHeader();
 
-  const _FriendsData({
-    required this.requests,
-    required this.friends,
-    required this.pendingChallenges,
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Amigos',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 30,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        SizedBox(height: 8),
+        Text(
+          'Envía solicitudes, acepta amigos y compite con ellos.',
+          style: TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 15,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  final String title;
+
+  const _SectionTitle({
+    required this.title,
   });
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      title,
+      style: const TextStyle(
+        color: AppColors.textPrimary,
+        fontSize: 22,
+        fontWeight: FontWeight.bold,
+      ),
+    );
+  }
+}
+
+class _RequestsSection extends StatelessWidget {
+  final bool isLoading;
+  final bool hasError;
+  final List<FriendRequestModel> requests;
+  final String Function(String avatar) avatarEmoji;
+  final ValueChanged<FriendRequestModel> onAccept;
+  final ValueChanged<FriendRequestModel> onReject;
+
+  const _RequestsSection({
+    required this.isLoading,
+    required this.hasError,
+    required this.requests,
+    required this.avatarEmoji,
+    required this.onAccept,
+    required this.onReject,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (isLoading) {
+      return const _LoadingCard();
+    }
+
+    if (hasError) {
+      return const _FriendsMessage(
+        icon: '⚠️',
+        message: 'No se pudieron cargar tus amigos.',
+      );
+    }
+
+    if (requests.isEmpty) {
+      return const _FriendsMessage(
+        icon: '📭',
+        message: 'No tienes solicitudes pendientes.',
+      );
+    }
+
+    return Column(
+      children: requests
+          .map(
+            (request) => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _FriendRequestCard(
+            request: request,
+            avatarEmoji: avatarEmoji(request.fromAvatar),
+            onAccept: () => onAccept(request),
+            onReject: () => onReject(request),
+          ),
+        ),
+      )
+          .toList(),
+    );
+  }
+}
+
+class _ChallengesSection extends StatelessWidget {
+  final bool isLoading;
+  final bool hasError;
+  final List<ChallengeModel> challenges;
+  final String Function(String avatar) avatarEmoji;
+  final ValueChanged<ChallengeModel> onTap;
+
+  const _ChallengesSection({
+    required this.isLoading,
+    required this.hasError,
+    required this.challenges,
+    required this.avatarEmoji,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (isLoading) {
+      return const _LoadingCard();
+    }
+
+    if (hasError) {
+      return const _FriendsMessage(
+        icon: '⚠️',
+        message: 'No se pudieron cargar tus desafíos.',
+      );
+    }
+
+    if (challenges.isEmpty) {
+      return const _FriendsMessage(
+        icon: '⚔️',
+        message: 'No tienes desafíos pendientes.',
+      );
+    }
+
+    return Column(
+      children: challenges
+          .map(
+            (challenge) => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _ChallengeCard(
+            challenge: challenge,
+            avatarEmoji: avatarEmoji(challenge.fromAvatar),
+            onTap: () => onTap(challenge),
+          ),
+        ),
+      )
+          .toList(),
+    );
+  }
+}
+
+class _FriendsRankingSection extends StatelessWidget {
+  final bool isLoading;
+  final bool hasError;
+  final FriendsData? data;
+  final String Function(String avatar) avatarEmoji;
+  final void Function({
+  required FriendViewModel friend,
+  required FriendsData data,
+  }) onChallengeTap;
+
+  const _FriendsRankingSection({
+    required this.isLoading,
+    required this.hasError,
+    required this.data,
+    required this.avatarEmoji,
+    required this.onChallengeTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (isLoading) {
+      return const _LoadingCard();
+    }
+
+    if (hasError) {
+      return const _FriendsMessage(
+        icon: '⚠️',
+        message: 'No se pudo cargar el ranking de amigos.',
+      );
+    }
+
+    final friendsData = data;
+
+    if (friendsData == null || friendsData.friends.isEmpty) {
+      return const _FriendsMessage(
+        icon: '👥',
+        message: 'Todavía no tienes amigos. Envía una solicitud para empezar.',
+      );
+    }
+
+    return Column(
+      children: friendsData.friends.asMap().entries.map(
+            (entry) {
+          final friend = entry.value;
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _FriendCard(
+              position: entry.key + 1,
+              friend: friend,
+              avatarEmoji: avatarEmoji(friend.avatar),
+              onProfileTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => PlayerPublicProfilePage(
+                    userId: friend.id,
+                  ),
+                ),
+              ),
+              onChallengeTap: () => onChallengeTap(
+                friend: friend,
+                data: friendsData,
+              ),
+            ),
+          );
+        },
+      ).toList(),
+    );
+  }
 }
 
 class _AddFriendCard extends StatelessWidget {
@@ -581,13 +558,17 @@ class _AddFriendCard extends StatelessWidget {
         children: [
           TextField(
             controller: controller,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => onAdd(),
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 16,
             ),
             decoration: InputDecoration(
               hintText: 'Nombre de usuario',
-              hintStyle: const TextStyle(color: AppColors.textSecondary),
+              hintStyle: const TextStyle(
+                color: AppColors.textSecondary,
+              ),
               filled: true,
               fillColor: const Color(0xFF0D1117),
               border: OutlineInputBorder(
@@ -699,33 +680,19 @@ class _FriendRequestCard extends StatelessWidget {
   }
 }
 
-class FriendViewModel {
-  final String id;
-  final String username;
-  final String avatar;
-  final int points;
-  final int streak;
-  final String league;
-
-  const FriendViewModel({
-    required this.id,
-    required this.username,
-    required this.avatar,
-    required this.points,
-    required this.streak,
-    required this.league,
-  });
-}
-
 class _FriendCard extends StatelessWidget {
   final int position;
   final FriendViewModel friend;
   final String avatarEmoji;
+  final VoidCallback onProfileTap;
+  final VoidCallback onChallengeTap;
 
   const _FriendCard({
     required this.position,
     required this.friend,
     required this.avatarEmoji,
+    required this.onProfileTap,
+    required this.onChallengeTap,
   });
 
   String get _positionText {
@@ -738,116 +705,89 @@ class _FriendCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: const Color(0xFF161B22),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              SizedBox(
-                width: 44,
-                child: Text(
-                  _positionText,
-                  textAlign: TextAlign.center,
+    return InkWell(
+      onTap: onProfileTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: const Color(0xFF161B22),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                SizedBox(
+                  width: 44,
+                  child: Text(
+                    _positionText,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  avatarEmoji,
+                  style: const TextStyle(fontSize: 30),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        friend.username,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${friend.league} · 🔥 ${friend.streak}',
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  '${friend.points} pts',
                   style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 22,
+                    color: AppColors.primary,
+                    fontSize: 15,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                avatarEmoji,
-                style: const TextStyle(fontSize: 30),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      friend.username,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${friend.league} · 🔥 ${friend.streak}',
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Text(
-                '${friend.points} pts',
-                style: const TextStyle(
-                  color: AppColors.primary,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              icon: const Icon(Icons.sports_martial_arts),
-              label: const Text(
-                'Retar',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              onPressed: () async {
-                final currentUser =
-                    FirebaseAuth.instance.currentUser;
-
-                if (currentUser == null) {
-                  return;
-                }
-
-                final userDoc = await FirebaseFirestore.instance
-                    .collection('users')
-                    .doc(currentUser.uid)
-                    .get();
-
-                final data = userDoc.data();
-
-                if (data == null || !context.mounted) {
-                  return;
-                }
-
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => SendChallengePage(
-                      friendId: friend.id,
-                      friendUsername: friend.username,
-                      friendAvatar: friend.avatar,
-                      currentUsername:
-                      data['username'] ?? 'Usuario',
-                      currentAvatar:
-                      data['avatar'] ?? 'owl',
-                    ),
-                  ),
-                );
-              },
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                icon: const Icon(Icons.sports_martial_arts),
+                label: const Text(
+                  'Retar',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                onPressed: onChallengeTap,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

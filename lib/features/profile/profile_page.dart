@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_screen.dart';
+import '../../core/widgets/app_tile.dart';
 import '../auth/google_auth_service.dart';
+import '../achievements/achievements_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -12,12 +14,14 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  final GoogleAuthService _googleAuthService = const GoogleAuthService();
+  static const GoogleAuthService _googleAuthService = GoogleAuthService();
 
   bool _isSigningOut = false;
 
   Future<void> _signOut() async {
-    if (_isSigningOut) return;
+    if (_isSigningOut) {
+      return;
+    }
 
     setState(() {
       _isSigningOut = true;
@@ -26,11 +30,15 @@ class _ProfilePageState extends State<ProfilePage> {
     try {
       await _googleAuthService.signOut();
 
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
 
       Navigator.popUntil(context, (route) => route.isFirst);
-    } catch (e) {
-      if (!mounted) return;
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -80,6 +88,13 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
+  void _showPrivacyDialog() {
+    showDialog(
+      context: context,
+      builder: (_) => const _PrivacyDialog(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppScreen(
@@ -104,103 +119,46 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           ),
           const SizedBox(height: 24),
-          _ProfileCard(
-            icon: '🔐',
-            title: 'Privacidad',
-            subtitle: 'Consulta cómo tratamos tus datos',
+          AppTile(
+            icon: '🏆',
+            title: 'Logros',
+            subtitle: 'Consulta tus recompensas y progreso',
+            type: AppTileType.reward,
             onTap: () {
-              showDialog(
-                context: context,
-                builder: (_) => const _PrivacyDialog(),
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const AchievementsPage(),
+                ),
               );
             },
           ),
           const SizedBox(height: 12),
-          _ProfileCard(
+          AppTile(
+            icon: '🔐',
+            title: 'Privacidad',
+            subtitle: 'Consulta cómo tratamos tus datos',
+            onTap: _showPrivacyDialog,
+          ),
+          const SizedBox(height: 12),
+          AppTile(
             icon: '🚪',
             title: 'Cerrar sesión',
             subtitle: _isSigningOut
                 ? 'Cerrando sesión...'
                 : 'Salir de esta cuenta de Google',
+            type: AppTileType.warning,
             onTap: _isSigningOut ? null : _confirmSignOut,
           ),
           const SizedBox(height: 12),
-          const _ProfileCard(
+          const AppTile(
             icon: 'ℹ️',
             title: 'Acerca de',
-            subtitle:
-            'Mito o Realidad · Versión 1.0 · Juego diario de curiosidades',
+            subtitle: 'Mito o Realidad · Versión 1.0 · Juego diario de curiosidades',
           ),
           const SizedBox(height: 12),
           const _DisclaimerCard(),
         ],
-      ),
-    );
-  }
-}
-
-class _ProfileCard extends StatelessWidget {
-  final String icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback? onTap;
-
-  const _ProfileCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: const Color(0xFF161B22),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          children: [
-            Text(
-              icon,
-              style: const TextStyle(fontSize: 30),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 14,
-                      height: 1.3,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (onTap != null)
-              const Icon(
-                Icons.chevron_right,
-                color: AppColors.textSecondary,
-              ),
-          ],
-        ),
       ),
     );
   }

@@ -11,14 +11,11 @@ class AnimatedCharacter extends StatefulWidget {
   });
 
   @override
-  State<AnimatedCharacter> createState() =>
-      _AnimatedCharacterState();
+  State<AnimatedCharacter> createState() => _AnimatedCharacterState();
 }
 
-class _AnimatedCharacterState
-    extends State<AnimatedCharacter>
+class _AnimatedCharacterState extends State<AnimatedCharacter>
     with SingleTickerProviderStateMixin {
-
   late final AnimationController _controller;
 
   @override
@@ -41,21 +38,30 @@ class _AnimatedCharacterState
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _controller,
+      child: Image.asset(
+        widget.asset,
+        width: widget.size,
+        height: widget.size,
+        fit: BoxFit.contain,
+        errorBuilder: (_, _, _) => SizedBox(
+          width: widget.size,
+          height: widget.size,
+          child: const Center(
+            child: Text(
+              '✨',
+              style: TextStyle(fontSize: 42),
+            ),
+          ),
+        ),
+      ),
       builder: (context, child) {
-
-        final offset =
-            (_controller.value - 0.5) * 8;
+        final offset = (_controller.value - 0.5) * 8;
 
         return Transform.translate(
           offset: Offset(0, offset),
           child: child,
         );
       },
-      child: Image.asset(
-        widget.asset,
-        width: widget.size,
-        height: widget.size,
-      ),
     );
   }
 }
