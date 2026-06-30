@@ -53,3 +53,4 @@ firebase-debug.log
 firestore-debug.log
 ui-debug.log
 scripts/serviceAccountKey.json
+tools/serviceAccountKey.json
