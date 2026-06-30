@@ -70,6 +70,24 @@ class AppNotificationService {
         ? notificationsRef.doc()
         : notificationsRef.doc(notificationId);
 
+    final existingDoc = await docRef.get();
+
+    if (existingDoc.exists) {
+      await docRef.set(
+        {
+          'type': type,
+          'title': title,
+          'message': message,
+          'route': route,
+          'relatedId': relatedId,
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
+
+      return;
+    }
+
     await docRef.set({
       'type': type,
       'title': title,
@@ -78,6 +96,7 @@ class AppNotificationService {
       'relatedId': relatedId,
       'read': false,
       'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
     });
   }
 

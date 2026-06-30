@@ -1,145 +1,22 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
-import '../../core/game_day/game_day_service.dart';
-import '../../core/progression/user_progression_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_empty_state.dart';
 import '../../core/widgets/app_loading.dart';
 import '../../core/widgets/app_progress_bar.dart';
 import '../../core/widgets/app_screen.dart';
-import '../achievements/achievement_service.dart';
+import 'daily_results_processor.dart';
+import 'models/results_data.dart';
 
 class ResultsPage extends StatelessWidget {
   const ResultsPage({super.key});
 
-  static const int pointsPerCorrectAnswer = 10;
+  static const DailyResultsProcessor _resultsProcessor =
+  DailyResultsProcessor();
 
-  static const GameDayService _gameDayService = GameDayService();
-  static const UserProgressionService _progressionService =
-  UserProgressionService();
-  static const AchievementService _achievementService = AchievementService();
-
-  Future<ResultsData> _loadResults() async {
-    final firebaseUser = FirebaseAuth.instance.currentUser;
-
-    if (firebaseUser == null) {
-      throw Exception('No hay usuario autenticado.');
-    }
-
-    final yesterday = _gameDayService.getYesterdayGameDay();
-
-    final userAnswerRef = FirebaseFirestore.instance
-        .collection('users')
-        .doc(firebaseUser.uid)
-        .collection('daily_answers')
-        .doc(yesterday);
-
-    final userAnswerDoc = await userAnswerRef.get();
-
-    if (!userAnswerDoc.exists) {
-      return ResultsData.empty(date: yesterday);
-    }
-
-    final questionsDoc = await FirebaseFirestore.instance
-        .collection('daily_questions')
-        .doc(yesterday)
-        .get();
-
-    if (!questionsDoc.exists) {
-      return ResultsData.empty(date: yesterday);
-    }
-
-    final userAnswerData = userAnswerDoc.data();
-    final questionsData = questionsDoc.data();
-
-    if (userAnswerData == null || questionsData == null) {
-      return ResultsData.empty(date: yesterday);
-    }
-
-    final results = _buildResults(
-      userAnswerData: userAnswerData,
-      questionsData: questionsData,
-    );
-
-    final totalPoints = results.fold<int>(
-      0,
-          (total, result) => total + result.points,
-    );
-
-    final correctAnswers = results.where((result) => result.isCorrect).length;
-    final incorrectAnswers = results.length - correctAnswers;
-
-    await _progressionService.processDailyResults(
-      userId: firebaseUser.uid,
-      userAnswerRef: userAnswerRef,
-      earnedPoints: totalPoints,
-      correctAnswers: correctAnswers,
-      incorrectAnswers: incorrectAnswers,
-    );
-
-    final unlockedAchievements =
-    await _achievementService.checkAndUnlockAchievements(
-      userId: firebaseUser.uid,
-    );
-
-    return ResultsData(
-      date: yesterday,
-      results: results,
-      totalPoints: totalPoints,
-      unlockedAchievementsCount: unlockedAchievements.length,
-    );
-  }
-
-  List<ResultItem> _buildResults({
-    required Map<String, dynamic> userAnswerData,
-    required Map<String, dynamic> questionsData,
-  }) {
-    final rawAnswers = userAnswerData['answers'] as List<dynamic>? ?? [];
-    final rawQuestions = questionsData['questions'] as List<dynamic>? ?? [];
-
-    final questionsById = <String, Map<String, dynamic>>{};
-
-    for (final rawQuestion in rawQuestions) {
-      final question = Map<String, dynamic>.from(rawQuestion as Map);
-      final questionId = question['id'] as String? ?? '';
-
-      if (questionId.isEmpty) {
-        continue;
-      }
-
-      questionsById[questionId] = question;
-    }
-
-    final results = <ResultItem>[];
-
-    for (final rawAnswer in rawAnswers) {
-      final answerMap = Map<String, dynamic>.from(rawAnswer as Map);
-      final questionId = answerMap['questionId'] as String? ?? '';
-      final question = questionsById[questionId];
-
-      if (question == null) {
-        continue;
-      }
-
-      final userAnswer = answerMap['answer'] == true;
-      final correctAnswer = question['correctAnswer'] == true;
-      final isCorrect = userAnswer == correctAnswer;
-
-      results.add(
-        ResultItem(
-          question: question['question'] as String? ?? '',
-          userAnswer: userAnswer,
-          correctAnswer: correctAnswer,
-          explanation: question['explanation'] as String? ?? '',
-          points: isCorrect ? pointsPerCorrectAnswer : 0,
-        ),
-      );
-    }
-
-    return results;
+  Future<ResultsData> _loadResults() {
+    return _resultsProcessor.processYesterdayResults();
   }
 
   @override
@@ -213,97 +90,6 @@ class ResultsPage extends StatelessWidget {
   }
 }
 
-class ResultsData {
-  final String date;
-  final List<ResultItem> results;
-  final int totalPoints;
-  final int unlockedAchievementsCount;
-
-  const ResultsData({
-    required this.date,
-    required this.results,
-    required this.totalPoints,
-    required this.unlockedAchievementsCount,
-  });
-
-  int get correctAnswers => results.where((result) => result.isCorrect).length;
-
-  int get totalQuestions => results.length;
-
-  double get successRate {
-    if (totalQuestions == 0) {
-      return 0;
-    }
-
-    return correctAnswers / totalQuestions;
-  }
-
-  String get headline {
-    if (successRate == 1) {
-      return '¡Perfecto!';
-    }
-
-    if (successRate >= 0.66) {
-      return '¡Muy bien!';
-    }
-
-    if (successRate >= 0.33) {
-      return 'Buen intento';
-    }
-
-    return 'Mañana remontamos';
-  }
-
-  String get emoji {
-    if (successRate == 1) {
-      return '🎉';
-    }
-
-    if (successRate >= 0.66) {
-      return '🔥';
-    }
-
-    if (successRate >= 0.33) {
-      return '💪';
-    }
-
-    return '🧠';
-  }
-
-  factory ResultsData.empty({
-    required String date,
-  }) {
-    return ResultsData(
-      date: date,
-      results: const [],
-      totalPoints: 0,
-      unlockedAchievementsCount: 0,
-    );
-  }
-}
-
-class ResultItem {
-  final String question;
-  final bool userAnswer;
-  final bool correctAnswer;
-  final String explanation;
-  final int points;
-
-  const ResultItem({
-    required this.question,
-    required this.userAnswer,
-    required this.correctAnswer,
-    required this.explanation,
-    required this.points,
-  });
-
-  bool get isCorrect => userAnswer == correctAnswer;
-
-  String get userAnswerText => userAnswer ? 'REALIDAD' : 'MITO';
-
-  String get correctAnswerText => correctAnswer ? 'REALIDAD' : 'MITO';
-}
-
 class _ResultsHeader extends StatelessWidget {
   final ResultsData data;
 
@@ -348,7 +134,8 @@ class _SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      type: data.successRate >= 0.66 ? AppCardType.reward : AppCardType.highlighted,
+      type:
+      data.successRate >= 0.66 ? AppCardType.reward : AppCardType.highlighted,
       showShadow: true,
       padding: const EdgeInsets.all(22),
       child: Column(
@@ -453,15 +240,54 @@ class _ResultCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
+          Row(
+            children: [
+              _SmallBadge(text: result.categoryName),
+              const SizedBox(width: 8),
+              _SmallBadge(text: result.difficulty),
+            ],
+          ),
+          const SizedBox(height: 14),
           Text(
             result.points > 0 ? '+${result.points} puntos' : '0 puntos',
             style: TextStyle(
-              color: result.points > 0 ? AppColors.gold : AppColors.textSecondary,
+              color:
+              result.points > 0 ? AppColors.gold : AppColors.textSecondary,
               fontSize: 15,
               fontWeight: FontWeight.bold,
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SmallBadge extends StatelessWidget {
+  final String text;
+
+  const _SmallBadge({
+    required this.text,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 9,
+        vertical: 5,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withAlpha(28),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: AppColors.primary,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
