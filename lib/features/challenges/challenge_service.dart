@@ -3,15 +3,18 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../core/game_day/game_day_service.dart';
 import '../../core/progression/user_progression_service.dart';
+import '../notifications/app_notification_service.dart';
+import 'challenge_repository.dart';
 import 'models/challenge_model.dart';
 import 'models/challenge_question_model.dart';
-import '../notifications/app_notification_service.dart';
 
 class ChallengeService {
   const ChallengeService();
 
   static const AppNotificationService _notificationService =
   AppNotificationService();
+
+  static const ChallengeRepository _challengeRepository = ChallengeRepository();
 
   static const int challengePoints = 15;
 
@@ -99,6 +102,18 @@ class ChallengeService {
       'challengesSent': FieldValue.increment(1),
       'updatedAt': FieldValue.serverTimestamp(),
     });
+
+    _challengeRepository.markQuestionAsUsedInBatch(
+      batch: batch,
+      userId: user.uid,
+      questionId: question.id,
+    );
+
+    _challengeRepository.markQuestionAsUsedInBatch(
+      batch: batch,
+      userId: toUserId,
+      questionId: question.id,
+    );
 
     await batch.commit();
 

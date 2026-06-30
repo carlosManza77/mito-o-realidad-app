@@ -39,7 +39,7 @@ class AchievementService {
       return AchievementProgress(
         achievement: achievement,
         unlocked: unlockedIds.contains(achievement.id),
-        currentValue: currentValue.clamp(0, targetValue),
+        currentValue: currentValue.clamp(0, targetValue).toInt(),
         targetValue: targetValue,
       );
     }).toList();

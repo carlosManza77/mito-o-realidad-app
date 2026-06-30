@@ -1,6 +1,5 @@
-import 'dart:math';
+import 'challenge_repository.dart';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/avatars/app_avatar.dart';
@@ -11,6 +10,7 @@ import '../../core/widgets/app_screen.dart';
 import '../../core/widgets/app_snack_bar.dart';
 import 'challenge_service.dart';
 import 'models/challenge_question_model.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class SendChallengePage extends StatefulWidget {
   final String friendId;
@@ -34,6 +34,7 @@ class SendChallengePage extends StatefulWidget {
 
 class _SendChallengePageState extends State<SendChallengePage> {
   static const ChallengeService _challengeService = ChallengeService();
+  static const ChallengeRepository _challengeRepository = ChallengeRepository();
 
   late final Future<ChallengeQuestionModel> _questionFuture;
 
@@ -46,17 +47,10 @@ class _SendChallengePageState extends State<SendChallengePage> {
   }
 
   Future<ChallengeQuestionModel> _loadRandomQuestion() async {
-    final snapshot =
-    await FirebaseFirestore.instance.collection('challenge_questions').get();
-
-    if (snapshot.docs.isEmpty) {
-      throw Exception('No hay preguntas de desafío.');
-    }
-
-    final randomIndex = Random().nextInt(snapshot.docs.length);
-    final document = snapshot.docs[randomIndex];
-
-    return ChallengeQuestionModel.fromFirestore(document);
+    return _challengeRepository.loadUnusedRandomQuestionForPair(
+      fromUserId: FirebaseAuth.instance.currentUser!.uid,
+      toUserId: widget.friendId,
+    );
   }
 
   Future<void> _sendChallenge(ChallengeQuestionModel question) async {
