@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../core/competition/categories/competition_category.dart';
+
 class ChallengeModel {
   final String id;
 
@@ -17,7 +19,10 @@ class ChallengeModel {
   final String question;
   final bool correctAnswer;
   final String explanation;
+
+  final String categoryId;
   final String category;
+
   final String difficulty;
 
   final bool? receiverAnswer;
@@ -43,6 +48,7 @@ class ChallengeModel {
     required this.question,
     required this.correctAnswer,
     required this.explanation,
+    required this.categoryId,
     required this.category,
     required this.difficulty,
     required this.receiverAnswer,
@@ -98,6 +104,20 @@ class ChallengeModel {
       throw Exception('El desafío no existe.');
     }
 
+    final rawCategoryName = _readString(
+      data['category'],
+      fallback: 'General',
+    );
+
+    final rawCategoryId = _readString(
+      data['categoryId'],
+      fallback: '',
+    );
+
+    final category = rawCategoryId.isNotEmpty
+        ? CompetitionCategory.fromId(rawCategoryId)
+        : CompetitionCategory.fromName(rawCategoryName);
+
     return ChallengeModel(
       id: document.id,
       gameDay: _readString(data['gameDay']),
@@ -123,10 +143,8 @@ class ChallengeModel {
       question: _readString(data['question']),
       correctAnswer: data['correctAnswer'] == true,
       explanation: _readString(data['explanation']),
-      category: _readString(
-        data['category'],
-        fallback: 'General',
-      ),
+      categoryId: category.id,
+      category: category.name,
       difficulty: _readString(
         data['difficulty'],
         fallback: 'hard',
@@ -152,7 +170,7 @@ class ChallengeModel {
         String fallback = '',
       }) {
     if (value is String && value.trim().isNotEmpty) {
-      return value;
+      return value.trim();
     }
 
     return fallback;
@@ -160,7 +178,7 @@ class ChallengeModel {
 
   static String? _readNullableString(dynamic value) {
     if (value is String && value.trim().isNotEmpty) {
-      return value;
+      return value.trim();
     }
 
     return null;

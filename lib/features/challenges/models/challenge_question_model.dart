@@ -1,11 +1,19 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../core/competition/categories/competition_category.dart';
+
 class ChallengeQuestionModel {
   final String id;
   final String question;
   final bool correctAnswer;
   final String explanation;
-  final String category;
+
+  /// Identificador estable de la categoría (science, history...)
+  final String categoryId;
+
+  /// Nombre para mostrar
+  final String categoryName;
+
   final String difficulty;
 
   const ChallengeQuestionModel({
@@ -13,7 +21,8 @@ class ChallengeQuestionModel {
     required this.question,
     required this.correctAnswer,
     required this.explanation,
-    required this.category,
+    required this.categoryId,
+    required this.categoryName,
     required this.difficulty,
   });
 
@@ -26,13 +35,18 @@ class ChallengeQuestionModel {
       throw Exception('La pregunta de desafío no existe.');
     }
 
+    final rawCategory = (data['category'] ?? 'General').toString();
+
+    final category = CompetitionCategory.fromName(rawCategory);
+
     return ChallengeQuestionModel(
-      id: data['id'] ?? document.id,
-      question: data['question'] ?? '',
+      id: (data['id'] ?? document.id).toString(),
+      question: (data['question'] ?? '').toString(),
       correctAnswer: data['correctAnswer'] == true,
-      explanation: data['explanation'] ?? '',
-      category: data['category'] ?? 'General',
-      difficulty: data['difficulty'] ?? 'hard',
+      explanation: (data['explanation'] ?? '').toString(),
+      categoryId: category.id,
+      categoryName: category.name,
+      difficulty: (data['difficulty'] ?? 'hard').toString(),
     );
   }
 }

@@ -23,6 +23,7 @@ class ChallengeRepository {
   Future<ChallengeQuestionModel> loadUnusedRandomQuestionForPair({
     required String fromUserId,
     required String toUserId,
+    String? categoryId,
   }) async {
     final firestore = FirebaseFirestore.instance;
 
@@ -47,11 +48,16 @@ class ChallengeRepository {
         .where('active', isEqualTo: true)
         .get();
 
-    if (questionsSnapshot.docs.isEmpty) {
-      throw Exception('No hay preguntas de desafío activas.');
+    final filteredDocs = _filterByCategory(
+      docs: questionsSnapshot.docs,
+      categoryId: categoryId,
+    );
+
+    if (filteredDocs.isEmpty) {
+      throw Exception('No hay preguntas activas para esta categoría.');
     }
 
-    final availableDocs = questionsSnapshot.docs
+    final availableDocs = filteredDocs
         .where((doc) => !combinedUsedIds.contains(doc.id))
         .toList();
 
@@ -63,15 +69,15 @@ class ChallengeRepository {
     await _resetUsedQuestionsForUser(fromUserId);
     await _resetUsedQuestionsForUser(toUserId);
 
-    final document =
-    questionsSnapshot.docs[_random.nextInt(questionsSnapshot.docs.length)];
+    final document = filteredDocs[_random.nextInt(filteredDocs.length)];
 
     return ChallengeQuestionModel.fromFirestore(document);
   }
 
   Future<ChallengeQuestionModel> loadUnusedRandomQuestionForUser(
-      String userId,
-      ) async {
+      String userId, {
+        String? categoryId,
+      }) async {
     final firestore = FirebaseFirestore.instance;
     final userRef = firestore.collection('users').doc(userId);
 
@@ -85,19 +91,23 @@ class ChallengeRepository {
         .where('active', isEqualTo: true)
         .get();
 
-    if (questionsSnapshot.docs.isEmpty) {
-      throw Exception('No hay preguntas de desafío activas.');
+    final filteredDocs = _filterByCategory(
+      docs: questionsSnapshot.docs,
+      categoryId: categoryId,
+    );
+
+    if (filteredDocs.isEmpty) {
+      throw Exception('No hay preguntas activas para esta categoría.');
     }
 
-    final availableDocs = questionsSnapshot.docs
+    final availableDocs = filteredDocs
         .where((doc) => !usedIds.contains(doc.id))
         .toList();
 
     if (availableDocs.isEmpty) {
       await _resetUsedQuestionsForUser(userId);
 
-      final document =
-      questionsSnapshot.docs[_random.nextInt(questionsSnapshot.docs.length)];
+      final document = filteredDocs[_random.nextInt(filteredDocs.length)];
 
       return ChallengeQuestionModel.fromFirestore(document);
     }
@@ -140,6 +150,22 @@ class ChallengeRepository {
       },
       SetOptions(merge: true),
     );
+  }
+
+  List<QueryDocumentSnapshot<Map<String, dynamic>>> _filterByCategory({
+    required List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+    required String? categoryId,
+  }) {
+    final normalizedCategoryId = categoryId?.trim();
+
+    if (normalizedCategoryId == null || normalizedCategoryId.isEmpty) {
+      return docs;
+    }
+
+    return docs.where((doc) {
+      final question = ChallengeQuestionModel.fromFirestore(doc);
+      return question.categoryId == normalizedCategoryId;
+    }).toList();
   }
 
   Future<void> _resetUsedQuestionsForUser(String userId) async {

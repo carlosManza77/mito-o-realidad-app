@@ -24,6 +24,7 @@ import '../profile/profile_page.dart';
 import '../ranking/ranking_page.dart';
 import '../results/results_page.dart';
 import '../achievements/achievements_page.dart';
+import '../competition/competition_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -275,6 +276,14 @@ class _HomePageState extends State<HomePage> {
                     subtitle: 'Desbloquea recompensas y presume de progreso',
                     type: AppTileType.reward,
                     onTap: () => _openPage(const AchievementsPage()),
+                  ),
+                  const SizedBox(height: 12),
+                  AppTile(
+                    icon: '🏆',
+                    title: 'Competición',
+                    subtitle: 'Temporada, ranking semanal y progreso V3',
+                    type: AppTileType.reward,
+                    onTap: () => _openPage(const CompetitionPage()),
                   ),
                   const SizedBox(height: 12),
                   AppTile(

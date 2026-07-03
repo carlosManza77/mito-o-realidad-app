@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../core/competition/competition_engine.dart';
+import '../../core/competition/models/challenge_progress_event.dart';
 import '../../core/game_day/game_day_service.dart';
 import '../../core/progression/user_progression_service.dart';
 import '../notifications/app_notification_service.dart';
@@ -15,12 +17,13 @@ class ChallengeService {
   AppNotificationService();
 
   static const ChallengeRepository _challengeRepository = ChallengeRepository();
+  static const CompetitionEngine _competitionEngine = CompetitionEngine();
 
   static const int challengePoints = 15;
+  static const int maxChallengesSentPerDay = 3;
 
   Future<bool> canSendChallengeToday() async {
     final user = FirebaseAuth.instance.currentUser;
-
     if (user == null) return false;
 
     final gameDay = const GameDayService().getCurrentGameDay();
@@ -29,10 +32,14 @@ class ChallengeService {
     await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
 
     final data = userDocument.data();
-
     if (data == null) return false;
 
-    return data['lastChallengeSentGameDay'] != gameDay;
+    final sentToday = _readInt(data['challengesSentToday']);
+    final lastChallengeSentGameDay = data['lastChallengeSentGameDay'];
+
+    if (lastChallengeSentGameDay != gameDay) return true;
+
+    return sentToday < maxChallengesSentPerDay;
   }
 
   Future<void> sendChallenge({
@@ -66,8 +73,25 @@ class ChallengeService {
       throw Exception('Usuario no encontrado.');
     }
 
-    if (senderData['lastChallengeSentGameDay'] == gameDay) {
-      throw Exception('Ya has enviado un desafío hoy.');
+    final lastChallengeSentGameDay = senderData['lastChallengeSentGameDay'];
+    final sentToday = lastChallengeSentGameDay == gameDay
+        ? _readInt(senderData['challengesSentToday'])
+        : 0;
+
+    if (sentToday >= maxChallengesSentPerDay) {
+      throw Exception('Ya has enviado el máximo de retos de hoy.');
+    }
+
+    final existingPending = await firestore
+        .collection('friend_challenges')
+        .where('fromUserId', isEqualTo: user.uid)
+        .where('toUserId', isEqualTo: toUserId)
+        .where('status', isEqualTo: ChallengeStatus.pending)
+        .limit(1)
+        .get();
+
+    if (existingPending.docs.isNotEmpty) {
+      throw Exception('Ya tienes un reto pendiente con este jugador.');
     }
 
     final expiresAt = DateTime.now().add(const Duration(days: 2));
@@ -85,7 +109,8 @@ class ChallengeService {
       'question': question.question,
       'correctAnswer': question.correctAnswer,
       'explanation': question.explanation,
-      'category': question.category,
+      'categoryId': question.categoryId,
+      'category': question.categoryName,
       'difficulty': question.difficulty,
       'receiverAnswer': null,
       'status': ChallengeStatus.pending,
@@ -99,6 +124,7 @@ class ChallengeService {
 
     batch.update(senderRef, {
       'lastChallengeSentGameDay': gameDay,
+      'challengesSentToday': FieldValue.increment(1),
       'challengesSent': FieldValue.increment(1),
       'updatedAt': FieldValue.serverTimestamp(),
     });
@@ -121,7 +147,7 @@ class ChallengeService {
       userId: toUserId,
       type: 'challenge_received',
       title: 'Nuevo desafío',
-      message: '$fromUsername te ha retado. ¿Te atreves a responder?',
+      message: '$fromUsername te ha retado en ${question.categoryName}.',
       route: 'friends',
       relatedId: challengeRef.id,
       notificationId: 'challenge_received_${challengeRef.id}',
@@ -220,12 +246,31 @@ class ChallengeService {
 
     await batch.commit();
 
+    await _competitionEngine.processChallengeResolved(
+      event: ChallengeProgressEvent(
+        winnerUserId: winnerUserId,
+        winnerUsername: wasCorrect
+            ? challenge.toUsername
+            : challenge.fromUsername,
+        winnerAvatar: wasCorrect ? challenge.toAvatar : challenge.fromAvatar,
+        loserUserId: loserUserId,
+        loserUsername: wasCorrect
+            ? challenge.fromUsername
+            : challenge.toUsername,
+        loserAvatar: wasCorrect ? challenge.fromAvatar : challenge.toAvatar,
+        categoryId: challenge.categoryId,
+        categoryName: challenge.category,
+        difficulty: challenge.difficulty,
+        points: challenge.points,
+      ),
+    );
+
     await _notificationService.createNotification(
       userId: challenge.fromUserId,
       type: 'challenge_result',
       title: 'Tu desafío fue respondido',
       message: wasCorrect
-          ? '${challenge.toUsername} acertó tu desafío.'
+          ? '${challenge.toUsername} acertó tu reto de ${challenge.category}.'
           : '${challenge.toUsername} falló. Has ganado ${challenge.points} puntos.',
       route: 'friends',
       relatedId: challenge.id,

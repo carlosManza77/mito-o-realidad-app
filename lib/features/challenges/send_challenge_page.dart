@@ -262,7 +262,7 @@ class _QuestionPreviewCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              _Badge(text: question.category),
+              _Badge(text: question.categoryName),
               const SizedBox(width: 8),
               _Badge(text: question.difficulty),
             ],

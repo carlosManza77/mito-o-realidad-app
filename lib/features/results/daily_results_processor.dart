@@ -1,12 +1,15 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 
 import '../../core/game_day/game_day_service.dart';
 import '../../core/progression/user_progression_service.dart';
-import '../../core/competition/user_progress_event_service.dart';
 import '../achievements/achievement_service.dart';
 import 'models/results_data.dart';
 import '../../core/competition/models/daily_question_progress_event.dart';
+import '../../core/competition/models/daily_results_progress_event.dart';
+import '../../core/competition/categories/competition_category.dart';
+import '../../core/competition/competition_engine.dart';
 
 class DailyResultsProcessor {
   const DailyResultsProcessor();
@@ -17,8 +20,7 @@ class DailyResultsProcessor {
   static const UserProgressionService _progressionService =
   UserProgressionService();
   static const AchievementService _achievementService = AchievementService();
-  static const UserProgressEventService _progressEventService =
-  UserProgressEventService();
+  static const CompetitionEngine _competitionEngine = CompetitionEngine();
 
   Future<ResultsData> processYesterdayResults() async {
     final firebaseUser = FirebaseAuth.instance.currentUser;
@@ -70,7 +72,7 @@ class DailyResultsProcessor {
     final correctAnswers = results.where((result) => result.isCorrect).length;
     final incorrectAnswers = results.length - correctAnswers;
 
-    final wasAlreadyProcessed = userAnswerData['pointsProcessed'] == true;
+    final v3StatsAlreadyProcessed = userAnswerData['v3StatsProcessed'] == true;
 
     await _progressionService.processDailyResults(
       userId: firebaseUser.uid,
@@ -80,18 +82,63 @@ class DailyResultsProcessor {
       incorrectAnswers: incorrectAnswers,
     );
 
-    if (!wasAlreadyProcessed) {
-      for (final result in results) {
-        await _progressEventService.registerDailyQuestionAnswered(
-          event: DailyQuestionProgressEvent(
-            userId: firebaseUser.uid,
-            categoryId: result.categoryId,
-            categoryName: result.categoryName,
-            difficulty: result.difficulty,
-            isCorrect: result.isCorrect,
-          ),
-        );
-      }
+    if (!v3StatsAlreadyProcessed) {
+      final userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(firebaseUser.uid)
+          .get();
+
+      final userData = userDoc.data() ?? {};
+
+      final currentStreak = _readInt(userData['streak']);
+
+      final username = _readString(
+        userData['username'],
+        fallback: 'Usuario',
+      );
+
+      final avatar = _readString(
+        userData['avatar'],
+        fallback: 'owl',
+      );
+
+      final questionEvents = results
+          .map(
+            (result) => DailyQuestionProgressEvent(
+              userId: firebaseUser.uid,
+              username: username,
+              avatar: avatar,
+              categoryId: result.categoryId,
+              categoryName: result.categoryName,
+              difficulty: result.difficulty,
+              isCorrect: result.isCorrect,
+            ),
+      )
+          .toList();
+
+      await _competitionEngine.processDailyResults(
+        event: DailyResultsProgressEvent(
+          userId: firebaseUser.uid,
+          username: username,
+          avatar: avatar,
+          gameDay: yesterday,
+          questionEvents: questionEvents,
+          correctAnswers: correctAnswers,
+          totalQuestions: results.length,
+          currentStreak: currentStreak,
+        ),
+      );
+      await userAnswerRef.set(
+        {
+          'v3StatsProcessed': true,
+          'v3StatsProcessedAt': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
+      debugPrint('V3 stats processed for $yesterday');
+    }
+    else {
+      debugPrint('V3 stats already processed for $yesterday');
     }
 
     final unlockedAchievements =
@@ -138,10 +185,12 @@ class DailyResultsProcessor {
       final correctAnswer = question['correctAnswer'] == true;
       final isCorrect = userAnswer == correctAnswer;
 
-      final categoryName = _readString(
+      final rawCategoryName = _readString(
         question['category'],
         fallback: 'General',
       );
+
+      final category = CompetitionCategory.fromName(rawCategoryName);
 
       results.add(
         ResultItem(
@@ -151,8 +200,8 @@ class DailyResultsProcessor {
           correctAnswer: correctAnswer,
           explanation: _readString(question['explanation']),
           points: isCorrect ? pointsPerCorrectAnswer : 0,
-          categoryId: _normalizeCategoryId(categoryName),
-          categoryName: categoryName,
+          categoryId: category.id,
+          categoryName: category.name,
           difficulty: _readString(
             question['difficulty'],
             fallback: 'medium',
@@ -175,23 +224,9 @@ class DailyResultsProcessor {
     return fallback;
   }
 
-  String _normalizeCategoryId(String categoryName) {
-    final normalized = categoryName
-        .trim()
-        .toLowerCase()
-        .replaceAll('á', 'a')
-        .replaceAll('é', 'e')
-        .replaceAll('í', 'i')
-        .replaceAll('ó', 'o')
-        .replaceAll('ú', 'u')
-        .replaceAll('ñ', 'n')
-        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
-        .replaceAll(RegExp(r'_+'), '_');
-
-    if (normalized.isEmpty) {
-      return 'general';
-    }
-
-    return normalized;
+  int _readInt(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return 0;
   }
 }

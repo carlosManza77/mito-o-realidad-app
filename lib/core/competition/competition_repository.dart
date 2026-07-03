@@ -60,6 +60,12 @@ class CompetitionRepository {
         .doc(userId);
   }
 
+  DocumentReference<Map<String, dynamic>> headToHeadRef({
+    required String pairId,
+  }) {
+    return _firestore.collection('head_to_head').doc(pairId);
+  }
+
   CollectionReference<Map<String, dynamic>> seasonsRef() {
     return _firestore.collection('seasons');
   }
